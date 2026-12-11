@@ -4,13 +4,19 @@ use App\Http\Controllers\Api\V1\Admin\AdminBrandController;
 use App\Http\Controllers\Api\V1\Admin\AdminCategoryController;
 use App\Http\Controllers\Api\V1\Admin\AdminProductController;
 use App\Http\Controllers\Api\V1\Admin\AdminProductImageController;
+use App\Http\Controllers\Api\V1\AddressController;
 use App\Http\Controllers\Api\V1\Auth\AuthController;
 use App\Http\Controllers\Api\V1\Auth\PasswordResetController;
 use App\Http\Controllers\Api\V1\Auth\VerifyEmailController;
 use App\Http\Controllers\Api\V1\BrandController;
+use App\Http\Controllers\Api\V1\CartController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\FavoriteController;
+use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\ProductController;
+use App\Http\Controllers\Api\V1\PaymentController;
+use App\Http\Controllers\Api\V1\ProfileController;
+use App\Http\Controllers\Api\V1\WebhookController;
 use App\Support\ApiResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
@@ -64,15 +70,49 @@ Route::prefix('v1')->group(function () {
     Route::get('/products', [ProductController::class, 'index']);
     Route::get('/products/{slug}', [ProductController::class, 'show']);
 
-    /* ---------- Favoris (J4, client connecté) ---------- */
+    /* ---------- Panier (J5, client connecté OU invité via cookie) ---------- */
+    Route::prefix('cart')->group(function () {
+        Route::get('/', [CartController::class, 'show']);
+        Route::post('/items', [CartController::class, 'add']);
+        Route::put('/items/{product}', [CartController::class, 'update'])->whereNumber('product');
+        Route::delete('/items/{product}', [CartController::class, 'remove'])->whereNumber('product');
+        Route::delete('/', [CartController::class, 'clear']);
+    });
+
+    /* ---------- Espace client connecté (J4 / J5) ---------- */
     Route::middleware(['auth:sanctum', 'not.blocked'])->group(function () {
+        // Favoris
         Route::get('/favorites', [FavoriteController::class, 'index']);
         Route::get('/favorites/ids', [FavoriteController::class, 'ids']);
         Route::post('/favorites/{product}', [FavoriteController::class, 'store']);
         Route::delete('/favorites/{product}', [FavoriteController::class, 'destroy']);
+
+        // Adresses
+        Route::get('/addresses', [AddressController::class, 'index']);
+        Route::post('/addresses', [AddressController::class, 'store']);
+        Route::put('/addresses/{address}', [AddressController::class, 'update'])->whereNumber('address');
+        Route::patch('/addresses/{address}/default', [AddressController::class, 'setDefault'])->whereNumber('address');
+        Route::delete('/addresses/{address}', [AddressController::class, 'destroy'])->whereNumber('address');
+
+        // Profil
+        Route::put('/profile', [ProfileController::class, 'update']);
+        Route::put('/profile/password', [ProfileController::class, 'updatePassword']);
+
+        // Commandes
+        Route::get('/orders', [OrderController::class, 'index']);
+        Route::post('/orders', [OrderController::class, 'store']);
+        Route::get('/orders/{order}', [OrderController::class, 'show'])->whereNumber('order');
+        Route::post('/cart/promo', [OrderController::class, 'checkPromo']);
+
+        // Paiement (J6)
+        Route::post('/orders/{order}/pay', [PaymentController::class, 'pay'])->whereNumber('order');
+        Route::get('/orders/{order}/payment-status', [PaymentController::class, 'status'])->whereNumber('order');
     });
 
-    /* ---------- Espace administrateur ---------- */
+    /* ---------- Webhook FedaPay (public, signe) ---------- */
+    Route::post('/webhooks/fedapay', [WebhookController::class, 'fedapay'])->middleware('throttle:60,1');
+
+    /* ---------- Espace administrateur (J3) ---------- */
     Route::middleware(['auth:sanctum', 'not.blocked', 'admin'])->prefix('admin')->group(function () {
         Route::get('/ping', fn () => ApiResponse::success(['role' => 'admin'], 'Accès administrateur autorisé.'));
 
