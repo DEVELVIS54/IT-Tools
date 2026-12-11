@@ -7,12 +7,13 @@ use App\Models\ProductImage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Intervention\Image\Drivers\Gd\Driver;
 use Intervention\Image\ImageManager;
 use Intervention\Image\Interfaces\ImageInterface;
 
 /**
- * Traitement des photos produit à l'envoi (cahier des charges, section 18.3) :
- * recadrage carré, 3 tailles (400 / 800 / 1600), conversion WebP, nom régénéré.
+ * Traitement des photos produit a l'envoi (cahier des charges, section 18.3) :
+ * recadrage carre, 3 tailles (400 / 800 / 1600), conversion WebP, nom regenere.
  */
 class ImageService
 {
@@ -21,7 +22,13 @@ class ImageService
 
     private const DISK = 'public';
 
-    public function __construct(private readonly ImageManager $manager) {}
+    private readonly ImageManager $manager;
+
+    public function __construct()
+    {
+        // Moteur GD (installe dans l'image Docker) ; pas de dependance au conteneur
+        $this->manager = new ImageManager(new Driver);
+    }
 
     public function addToProduct(Product $product, UploadedFile $file, ?string $alt = null): ProductImage
     {
@@ -30,15 +37,14 @@ class ImageService
 
         foreach (self::SIZES as $name => $size) {
             $image = $this->manager->read($file->getRealPath());
-            $this->toSquare($image, $size);
+            $image->cover($size, $size);
 
             $path = "{$base}-{$size}.webp";
             Storage::disk(self::DISK)->put($path, (string) $image->toWebp(82));
             $urls[$name] = $this->publicUrl($path);
         }
 
-        $position = (int) $product->images()->max('position');
-        $position = $product->images()->exists() ? $position + 1 : 0;
+        $position = $product->images()->exists() ? ((int) $product->images()->max('position')) + 1 : 0;
 
         return $product->images()->create([
             'url_small' => $urls['small'],
@@ -60,15 +66,8 @@ class ImageService
         $image->delete();
     }
 
-    /** Recadrage carré centré (couvre, puis redimensionne). */
-    private function toSquare(ImageInterface $image, int $size): void
-    {
-        $image->coverDown($size, $size);
-    }
-
     private function publicUrl(string $path): string
     {
-        // URL absolue (http://localhost:8000/storage/...) : lisible directement par le navigateur
         return rtrim((string) config('app.url'), '/').Storage::disk(self::DISK)->url($path);
     }
 
