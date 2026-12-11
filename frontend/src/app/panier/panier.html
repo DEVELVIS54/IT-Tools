@@ -1,0 +1,57 @@
+<div class="wrap">
+  <h1>Mon panier</h1>
+
+  @if (error()) {
+    <p class="alert error">{{ error() }}</p>
+  }
+
+  @if (cart.cart(); as c) {
+    @if (c.items.length === 0) {
+      <div class="vide">
+        <p>Votre panier est vide.</p>
+        <a routerLink="/catalogue" class="btn btn-primary">Parcourir le catalogue</a>
+      </div>
+    } @else {
+      <div class="layout">
+        <section class="lignes">
+          @for (item of c.items; track item.product_id) {
+            <article class="ligne">
+              <a [routerLink]="['/produit', item.slug]" class="vignette">
+                @if (item.image) { <img [src]="item.image" [alt]="item.name" /> } @else { <div class="ph"></div> }
+              </a>
+              <div class="infos">
+                <a [routerLink]="['/produit', item.slug]" class="nom">{{ item.name }}</a>
+                <span class="pu">{{ fcfa(item.price) }}</span>
+                @if (!item.in_stock) {
+                  <span class="rupture">En rupture</span>
+                }
+              </div>
+              <div class="qte">
+                <button type="button" (click)="changerQte(item.product_id, item.quantity - 1)" [disabled]="item.quantity <= 1">−</button>
+                <span>{{ item.quantity }}</span>
+                <button type="button" (click)="changerQte(item.product_id, item.quantity + 1)" [disabled]="item.quantity >= item.stock">+</button>
+              </div>
+              <span class="total">{{ fcfa(item.line_total) }}</span>
+              <button type="button" class="suppr" (click)="retirer(item.product_id)" aria-label="Retirer">✕</button>
+            </article>
+          }
+          <button type="button" class="link vider" (click)="vider()">Vider le panier</button>
+        </section>
+
+        <aside class="recap">
+          <h2>Récapitulatif</h2>
+          <div class="ligne-recap"><span>Sous-total</span><strong>{{ fcfa(c.subtotal) }}</strong></div>
+          <p class="note">Livraison et code promo calculés à l'étape suivante.</p>
+          @if (auth.isLoggedIn()) {
+            <a routerLink="/commande" class="btn btn-primary full">Passer la commande</a>
+          } @else {
+            <a routerLink="/connexion" [queryParams]="{ retour: '/commande' }" class="btn btn-primary full">Se connecter pour commander</a>
+          }
+          <a routerLink="/catalogue" class="link continuer">Continuer mes achats</a>
+        </aside>
+      </div>
+    }
+  } @else {
+    <p class="etat">Chargement…</p>
+  }
+</div>

@@ -1,0 +1,75 @@
+<div class="wrap">
+  <h1>Commander</h1>
+
+  @if (error()) {
+    <p class="alert error">{{ error() }}</p>
+  }
+
+  @if (cart.cart(); as c) {
+    @if (c.items.length === 0) {
+      <p class="vide">Votre panier est vide. <a routerLink="/catalogue">Voir le catalogue</a></p>
+    } @else {
+      <div class="layout">
+        <section class="col">
+          <h2>Adresse de livraison</h2>
+
+          @for (a of addresses(); track a.id) {
+            <label class="adresse" [class.active]="selectedAddressId() === a.id && !useNew()">
+              <input type="radio" name="adr" [checked]="selectedAddressId() === a.id && !useNew()" (change)="choisir(a.id)" />
+              <span>
+                <strong>{{ a.full_name }}</strong> @if (a.label) { <em>({{ a.label }})</em> }<br />
+                {{ a.phone }} · {{ a.city }}@if (a.district) {, {{ a.district }}}
+                @if (a.street) { <br />{{ a.street }} }
+              </span>
+            </label>
+          }
+
+          <label class="adresse" [class.active]="useNew()">
+            <input type="radio" name="adr" [checked]="useNew()" (change)="nouvelleAdresse()" />
+            <span>Nouvelle adresse</span>
+          </label>
+
+          @if (useNew()) {
+            <form [formGroup]="form" class="form-adresse">
+              <div class="deux">
+                <label>Nom complet<input type="text" formControlName="full_name" /></label>
+                <label>Téléphone<input type="tel" formControlName="phone" placeholder="+226 ..." /></label>
+              </div>
+              <div class="deux">
+                <label>Ville<input type="text" formControlName="city" /></label>
+                <label>Quartier<input type="text" formControlName="district" /></label>
+              </div>
+              <label>Rue / repères<input type="text" formControlName="street" /></label>
+              <label>Détails<input type="text" formControlName="details" /></label>
+            </form>
+          }
+        </section>
+
+        <aside class="recap">
+          <h2>Votre commande</h2>
+          @for (item of c.items; track item.product_id) {
+            <div class="art"><span>{{ item.quantity }} × {{ item.name }}</span><span>{{ fcfa(item.line_total) }}</span></div>
+          }
+          <div class="promo">
+            <input type="text" placeholder="Code promo" [ngModel]="promoCode()" (ngModelChange)="promoCode.set($event)" />
+            <button type="button" (click)="appliquerPromo()">OK</button>
+          </div>
+          @if (promoMessage()) {
+            <p class="promo-msg">{{ promoMessage() }}</p>
+          }
+          <div class="r"><span>Sous-total</span><span>{{ fcfa(c.subtotal) }}</span></div>
+          @if (discount() > 0) {
+            <div class="r remise"><span>Remise</span><span>−{{ fcfa(discount()) }}</span></div>
+          }
+          <div class="r"><span>Livraison</span><span>{{ fcfa(livraison) }}</span></div>
+          <div class="r total"><span>Total</span><strong>{{ fcfa(total()) }}</strong></div>
+
+          <button type="button" class="btn btn-primary full" [disabled]="placing()" (click)="commander()">
+            {{ placing() ? 'Traitement…' : 'Valider la commande' }}
+          </button>
+          <p class="note">Le paiement (Orange Money, Moov Money, carte) se fait à l'étape suivante.</p>
+        </aside>
+      </div>
+    }
+  }
+</div>

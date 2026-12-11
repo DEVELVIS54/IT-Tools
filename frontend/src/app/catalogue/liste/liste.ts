@@ -1,9 +1,10 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { CatalogService } from '../../core/services/catalog.service';
+import { CartService } from '../../core/services/cart.service';
 import { Brand, Category, Paginated, ProductListItem } from '../../core/models/catalog';
 import { CarteProduit } from '../../shared/carte-produit/carte-produit';
 
@@ -18,7 +19,7 @@ type Tri = 'populaire' | 'recent' | 'prix_asc' | 'prix_desc' | 'nom';
 export class Liste implements OnInit {
   private readonly catalog = inject(CatalogService);
   private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
+  private readonly cart = inject(CartService);
 
   protected readonly page = signal<Paginated<ProductListItem> | null>(null);
   protected readonly brands = signal<Brand[]>([]);
@@ -92,7 +93,7 @@ export class Liste implements OnInit {
   }
 
   ajouterAuPanier(produit: ProductListItem): void {
-    this.router.navigate(['/produit', produit.slug]);
+    this.cart.add(produit.id).subscribe();
   }
 
   private charger(): void {

@@ -23,6 +23,23 @@ export const routes: Routes = [
     title: 'Produit | IT Tools',
   },
   {
+    path: 'panier',
+    loadComponent: () => import('./panier/panier').then((m) => m.Panier),
+    title: 'Mon panier | IT Tools',
+  },
+  {
+    path: 'commande',
+    canActivate: [authGuard],
+    loadComponent: () => import('./commande/checkout/checkout').then((m) => m.Checkout),
+    title: 'Commander | IT Tools',
+  },
+  {
+    path: 'commande/confirmation/:id',
+    canActivate: [authGuard],
+    loadComponent: () => import('./commande/confirmation/confirmation').then((m) => m.Confirmation),
+    title: 'Commande confirmée | IT Tools',
+  },
+  {
     path: 'favoris',
     canActivate: [authGuard],
     loadComponent: () => import('./catalogue/favoris/favoris').then((m) => m.Favoris),

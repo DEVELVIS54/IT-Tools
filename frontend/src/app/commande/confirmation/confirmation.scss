@@ -1,0 +1,87 @@
+.wrap {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: clamp(32px, 5vw, 56px) 16px;
+}
+
+.succes {
+  text-align: center;
+  margin-bottom: 32px;
+
+  .coche {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    background: var(--itt-green);
+    color: #fff;
+    font-size: 2rem;
+    display: grid;
+    place-items: center;
+  }
+
+  h1 {
+    font-size: 1.6rem;
+    font-weight: 800;
+    margin: 0 0 8px;
+  }
+
+  p {
+    color: var(--itt-muted);
+  }
+}
+
+.carte {
+  border: 1px solid var(--itt-border);
+  border-radius: var(--itt-radius);
+  padding: 24px;
+  margin-bottom: 24px;
+
+  h2 {
+    font-size: 1.1rem;
+    margin: 0 0 16px;
+  }
+
+  .art {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    color: var(--itt-muted);
+    font-size: 0.9rem;
+  }
+
+  .r {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-top: 1px solid var(--itt-border);
+
+    &.total {
+      font-weight: 800;
+      font-size: 1.1rem;
+      border-top: 2px solid var(--itt-dark);
+    }
+  }
+}
+
+.paiement {
+  text-align: center;
+
+  p {
+    color: var(--itt-muted);
+    margin-bottom: 16px;
+  }
+
+  .actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+}
+
+.etat {
+  text-align: center;
+  color: var(--itt-muted);
+  padding: 60px 0;
+}

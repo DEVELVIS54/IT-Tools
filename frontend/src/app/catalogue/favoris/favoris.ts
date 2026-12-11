@@ -1,10 +1,11 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../../core/models/api';
 import { ProductListItem } from '../../core/models/catalog';
 import { CarteProduit } from '../../shared/carte-produit/carte-produit';
+import { CartService } from '../../core/services/cart.service';
 import { FavorisService } from '../../core/services/favoris.service';
 
 @Component({
@@ -15,7 +16,7 @@ import { FavorisService } from '../../core/services/favoris.service';
 })
 export class Favoris implements OnInit {
   private readonly http = inject(HttpClient);
-  private readonly router = inject(Router);
+  private readonly cart = inject(CartService);
   private readonly favoris = inject(FavorisService);
 
   protected readonly produits = signal<ProductListItem[]>([]);
@@ -37,6 +38,6 @@ export class Favoris implements OnInit {
   }
 
   ajouterAuPanier(produit: ProductListItem): void {
-    this.router.navigate(['/produit', produit.slug]);
+    this.cart.add(produit.id).subscribe();
   }
 }

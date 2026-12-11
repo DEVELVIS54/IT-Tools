@@ -1,0 +1,32 @@
+<h2>Mes commandes</h2>
+
+@if (loading()) {
+  <p class="vide">Chargement…</p>
+} @else if (orders().length === 0) {
+  <p class="vide">Vous n'avez pas encore passé de commande.</p>
+} @else {
+  <div class="liste">
+    @for (o of orders(); track o.id) {
+      <article class="commande">
+        <button type="button" class="tete" (click)="basculer(o)">
+          <span class="ref">{{ o.reference }}</span>
+          <span class="date">{{ o.created_at | date: 'dd/MM/yyyy' }}</span>
+          <span class="statut" [class]="classeStatut(o.status)">● {{ o.status_label }}</span>
+          <span class="montant">{{ fcfa(o.total) }}</span>
+        </button>
+        @if (ouverte() === o.id && o.items) {
+          <div class="detail">
+            @for (item of o.items; track item.product_id) {
+              <div class="art"><span>{{ item.quantity }} × {{ item.product_name }}</span><span>{{ fcfa(item.line_total) }}</span></div>
+            }
+            <div class="r"><span>Sous-total</span><span>{{ fcfa(o.subtotal) }}</span></div>
+            @if (o.discount > 0) { <div class="r"><span>Remise</span><span>−{{ fcfa(o.discount) }}</span></div> }
+            <div class="r"><span>Livraison</span><span>{{ fcfa(o.shipping_fee) }}</span></div>
+            <div class="r total"><span>Total</span><strong>{{ fcfa(o.total) }}</strong></div>
+            <p class="livraison">Livraison : {{ o.shipping_address['full_name'] }}, {{ o.shipping_address['city'] }}</p>
+          </div>
+        }
+      </article>
+    }
+  </div>
+}

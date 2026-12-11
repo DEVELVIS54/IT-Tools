@@ -1,0 +1,50 @@
+<div class="head">
+  <h2>Mes adresses</h2>
+  <button type="button" class="btn btn-primary btn-sm" (click)="ouvrirAjout()">+ Ajouter</button>
+</div>
+
+@if (error()) { <p class="alert error">{{ error() }}</p> }
+
+@if (showForm()) {
+  <form [formGroup]="form" (ngSubmit)="enregistrer()" class="form">
+    <div class="deux">
+      <label>Libellé (Maison, Bureau…)<input type="text" formControlName="label" /></label>
+      <label>Nom complet<input type="text" formControlName="full_name" /></label>
+    </div>
+    <div class="deux">
+      <label>Téléphone<input type="tel" formControlName="phone" placeholder="+226 ..." /></label>
+      <label>Ville<input type="text" formControlName="city" /></label>
+    </div>
+    <div class="deux">
+      <label>Quartier<input type="text" formControlName="district" /></label>
+      <label>Rue / repères<input type="text" formControlName="street" /></label>
+    </div>
+    <label>Détails<input type="text" formControlName="details" /></label>
+    <label class="check"><input type="checkbox" formControlName="is_default" /> Adresse par défaut</label>
+    <div class="actions">
+      <button type="submit" class="btn btn-primary btn-sm">Enregistrer</button>
+      <button type="button" class="btn btn-outline btn-sm" (click)="showForm.set(false)">Annuler</button>
+    </div>
+  </form>
+}
+
+@if (addresses().length === 0 && !showForm()) {
+  <p class="vide">Aucune adresse enregistrée.</p>
+}
+
+<div class="liste">
+  @for (a of addresses(); track a.id) {
+    <article class="carte" [class.defaut]="a.is_default">
+      @if (a.is_default) { <span class="tag">Par défaut</span> }
+      <strong>{{ a.full_name }}</strong> @if (a.label) { <em>({{ a.label }})</em> }
+      <p>{{ a.phone }}<br />{{ a.city }}@if (a.district) {, {{ a.district }}}@if (a.street) { <br />{{ a.street }} }@if (a.details) { <br />{{ a.details }} }</p>
+      <div class="row-actions">
+        <button type="button" (click)="modifier(a)">Modifier</button>
+        @if (!a.is_default) {
+          <button type="button" (click)="definirDefaut(a)">Par défaut</button>
+          <button type="button" class="danger" (click)="supprimer(a)">Supprimer</button>
+        }
+      </div>
+    </article>
+  }
+</div>
