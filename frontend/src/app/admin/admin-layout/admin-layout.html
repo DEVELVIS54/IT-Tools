@@ -1,0 +1,18 @@
+<div class="admin-shell">
+  <nav class="admin-nav">
+    <a routerLink="/admin" class="brand">IT Tools · Admin</a>
+    <div class="links">
+      <a routerLink="/admin" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Tableau de bord</a>
+      <a routerLink="/admin/produits" routerLinkActive="active">Produits</a>
+      <a routerLink="/admin/categories" routerLinkActive="active">Catégories</a>
+    </div>
+    <div class="right">
+      <a routerLink="/" class="voir-site">Voir le site</a>
+      <button type="button" class="link" (click)="logout()">Déconnexion</button>
+    </div>
+  </nav>
+
+  <main class="admin-content">
+    <router-outlet />
+  </main>
+</div>
