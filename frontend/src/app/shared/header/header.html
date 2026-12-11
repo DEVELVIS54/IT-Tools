@@ -1,15 +1,26 @@
+<div class="annonce">Livraison rapide · Paiement sécurisé · Support 7j/7</div>
+
 <header class="header">
   <a routerLink="/" class="logo">
     <span class="logo-mark">IT</span>
     <span class="logo-text">IT Tools</span>
   </a>
 
+  <form class="recherche" (ngSubmit)="chercher()">
+    <input type="search" placeholder="Rechercher un produit…" [(ngModel)]="recherche" name="q" />
+    <button type="submit" aria-label="Rechercher">⌕</button>
+  </form>
+
   <nav class="nav">
+    <a routerLink="/catalogue" routerLinkActive="active">Catalogue</a>
     @if (auth.user(); as user) {
       @if (user.is_admin) {
-        <a routerLink="/admin" routerLinkActive="active">Administration</a>
+        <a routerLink="/admin" routerLinkActive="active">Admin</a>
       }
-      <a routerLink="/mon-compte" routerLinkActive="active">Bonjour, {{ user.first_name }}</a>
+      <a routerLink="/favoris" routerLinkActive="active" class="favoris-lien">
+        ♥ @if (favoris.count() > 0) { <span class="pastille">{{ favoris.count() }}</span> }
+      </a>
+      <a routerLink="/mon-compte" routerLinkActive="active">{{ user.first_name }}</a>
       <button type="button" class="link" (click)="logout()">Déconnexion</button>
     } @else {
       <a routerLink="/connexion" routerLinkActive="active">Connexion</a>

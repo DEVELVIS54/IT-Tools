@@ -1,0 +1,119 @@
+import { Component, inject, OnInit, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Subject } from 'rxjs';
+import { debounceTime } from 'rxjs/operators';
+import { CatalogService } from '../../core/services/catalog.service';
+import { Brand, Category, Paginated, ProductListItem } from '../../core/models/catalog';
+import { CarteProduit } from '../../shared/carte-produit/carte-produit';
+
+type Tri = 'populaire' | 'recent' | 'prix_asc' | 'prix_desc' | 'nom';
+
+@Component({
+  selector: 'app-liste',
+  imports: [FormsModule, CarteProduit],
+  templateUrl: './liste.html',
+  styleUrl: './liste.scss',
+})
+export class Liste implements OnInit {
+  private readonly catalog = inject(CatalogService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+
+  protected readonly page = signal<Paginated<ProductListItem> | null>(null);
+  protected readonly brands = signal<Brand[]>([]);
+  protected readonly categorie = signal<Category | null>(null);
+  protected readonly loading = signal(false);
+
+  protected recherche = '';
+  protected tri: Tri = 'populaire';
+  protected prixMin: number | null = null;
+  protected prixMax: number | null = null;
+  protected enStock = false;
+  protected marquesChoisies = new Set<string>();
+  private categorieSlug: string | null = null;
+  private currentPage = 1;
+
+  private readonly recherche$ = new Subject<void>();
+
+  ngOnInit(): void {
+    this.catalog.brands().subscribe({ next: (b) => this.brands.set(b) });
+    this.recherche$.pipe(debounceTime(300)).subscribe(() => this.recharger());
+
+    this.route.paramMap.subscribe((params) => {
+      this.categorieSlug = params.get('slug');
+      this.categorie.set(null);
+      if (this.categorieSlug) {
+        this.catalog.categories().subscribe({
+          next: (cats) => this.categorie.set(cats.find((c) => c.slug === this.categorieSlug) ?? null),
+        });
+      }
+      this.currentPage = 1;
+      this.charger();
+    });
+
+    this.route.queryParamMap.subscribe((q) => {
+      const sort = q.get('sort') as Tri | null;
+      if (sort) {
+        this.tri = sort;
+        this.charger();
+      }
+    });
+  }
+
+  onRecherche(): void {
+    this.recherche$.next();
+  }
+
+  recharger(): void {
+    this.currentPage = 1;
+    this.charger();
+  }
+
+  basculerMarque(slug: string): void {
+    this.marquesChoisies.has(slug) ? this.marquesChoisies.delete(slug) : this.marquesChoisies.add(slug);
+    this.recharger();
+  }
+
+  reinitialiser(): void {
+    this.recherche = '';
+    this.prixMin = null;
+    this.prixMax = null;
+    this.enStock = false;
+    this.marquesChoisies.clear();
+    this.tri = 'populaire';
+    this.recharger();
+  }
+
+  goTo(page: number): void {
+    this.currentPage = page;
+    this.charger();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  ajouterAuPanier(produit: ProductListItem): void {
+    this.router.navigate(['/produit', produit.slug]);
+  }
+
+  private charger(): void {
+    this.loading.set(true);
+    this.catalog
+      .products({
+        q: this.recherche,
+        category: this.categorieSlug ?? undefined,
+        brand: this.marquesChoisies.size ? [...this.marquesChoisies].join(',') : undefined,
+        price_min: this.prixMin ?? undefined,
+        price_max: this.prixMax ?? undefined,
+        in_stock: this.enStock,
+        sort: this.tri,
+        page: this.currentPage,
+      })
+      .subscribe({
+        next: (page) => {
+          this.page.set(page);
+          this.loading.set(false);
+        },
+        error: () => this.loading.set(false),
+      });
+  }
+}

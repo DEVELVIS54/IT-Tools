@@ -1,0 +1,95 @@
+@if (loading()) {
+  <p class="etat">Chargement…</p>
+} @else if (introuvable()) {
+  <div class="introuvable">
+    <h1>Produit introuvable</h1>
+    <p>Ce produit n'existe pas ou n'est plus disponible.</p>
+    <a routerLink="/catalogue" class="btn btn-primary">Retour au catalogue</a>
+  </div>
+} @else if (produit(); as p) {
+  <nav class="fil">
+    <a routerLink="/">Accueil</a> ›
+    @if (p.category) {
+      <a [routerLink]="['/categorie', p.category.slug]">{{ p.category.name }}</a> ›
+    }
+    <span>{{ p.name }}</span>
+  </nav>
+
+  <div class="produit">
+    <div class="galerie">
+      <div class="principale">
+        @if (p.images.length) {
+          <img [src]="p.images[imageActive()].url_large" [alt]="p.images[imageActive()].alt || p.name" />
+        } @else {
+          <div class="sans-image">IT Tools</div>
+        }
+      </div>
+      @if (p.images.length > 1) {
+        <div class="miniatures">
+          @for (img of p.images; track img.id; let i = $index) {
+            <button type="button" [class.active]="i === imageActive()" (click)="imageActive.set(i)">
+              <img [src]="img.url_small" [alt]="img.alt || p.name" />
+            </button>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="details">
+      <span class="marque">{{ p.brand?.name }}</span>
+      <h1>{{ p.name }}</h1>
+
+      <div class="prix-ligne">
+        <span class="prix">{{ fcfa(p.price) }}</span>
+        @if (p.compare_at_price) {
+          <span class="prix-barre">{{ fcfa(p.compare_at_price) }}</span>
+          <span class="remise">-{{ p.discount_percent }}%</span>
+        }
+      </div>
+
+      <p class="dispo" [class.rupture]="!p.in_stock">
+        {{ p.in_stock ? (p.low_stock ? 'Bientôt en rupture' : 'En stock') : 'Indisponible' }}
+      </p>
+
+      @if (p.short_description) {
+        <p class="resume">{{ p.short_description }}</p>
+      }
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary" [disabled]="!p.in_stock">Ajouter au panier</button>
+        @if (auth.isLoggedIn()) {
+          <button type="button" class="btn btn-outline coeur" [class.actif]="favoris.isFavorite(p.id)" (click)="toggleFavori()">
+            {{ favoris.isFavorite(p.id) ? '♥ En favori' : '♡ Favori' }}
+          </button>
+        }
+      </div>
+
+      <div class="contact">
+        <span>Une question ?</span>
+        <a [href]="whatsappLien()" target="_blank" rel="noopener">WhatsApp</a>
+        <a href="tel:+22600000000">Appeler</a>
+      </div>
+
+      @if (p.description) {
+        <div class="description">
+          <h2>Description</h2>
+          <p>{{ p.description }}</p>
+        </div>
+      }
+
+      @if (specsEntries.length) {
+        <div class="specs">
+          <h2>Caractéristiques techniques</h2>
+          <dl>
+            @for (entry of specsEntries; track entry[0]) {
+              <div>
+                <dt>{{ entry[0] }}</dt>
+                <dd>{{ entry[1] }}</dd>
+              </div>
+            }
+          </dl>
+        </div>
+      }
+    </div>
+  </div>
+}

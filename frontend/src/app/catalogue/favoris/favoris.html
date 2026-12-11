@@ -1,0 +1,18 @@
+<div class="entete">
+  <h1>Mes favoris</h1>
+</div>
+
+@if (loading()) {
+  <p class="etat">Chargement…</p>
+} @else if (produits().length === 0) {
+  <div class="vide">
+    <p>Vous n'avez pas encore de favoris.</p>
+    <a routerLink="/catalogue" class="btn btn-primary">Parcourir le catalogue</a>
+  </div>
+} @else {
+  <div class="grille">
+    @for (p of produits(); track p.id) {
+      <app-carte-produit [produit]="p" (ajouter)="ajouterAuPanier($event)" />
+    }
+  </div>
+}

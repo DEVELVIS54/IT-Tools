@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\V1\Auth\PasswordResetController;
 use App\Http\Controllers\Api\V1\Auth\VerifyEmailController;
 use App\Http\Controllers\Api\V1\BrandController;
 use App\Http\Controllers\Api\V1\CategoryController;
+use App\Http\Controllers\Api\V1\FavoriteController;
 use App\Http\Controllers\Api\V1\ProductController;
 use App\Support\ApiResponse;
 use Illuminate\Support\Facades\DB;
@@ -63,23 +64,28 @@ Route::prefix('v1')->group(function () {
     Route::get('/products', [ProductController::class, 'index']);
     Route::get('/products/{slug}', [ProductController::class, 'show']);
 
+    /* ---------- Favoris (J4, client connecté) ---------- */
+    Route::middleware(['auth:sanctum', 'not.blocked'])->group(function () {
+        Route::get('/favorites', [FavoriteController::class, 'index']);
+        Route::get('/favorites/ids', [FavoriteController::class, 'ids']);
+        Route::post('/favorites/{product}', [FavoriteController::class, 'store']);
+        Route::delete('/favorites/{product}', [FavoriteController::class, 'destroy']);
+    });
+
     /* ---------- Espace administrateur ---------- */
     Route::middleware(['auth:sanctum', 'not.blocked', 'admin'])->prefix('admin')->group(function () {
         Route::get('/ping', fn () => ApiResponse::success(['role' => 'admin'], 'Accès administrateur autorisé.'));
 
-        // Catégories
         Route::get('/categories', [AdminCategoryController::class, 'index']);
         Route::post('/categories', [AdminCategoryController::class, 'store']);
         Route::put('/categories/{category}', [AdminCategoryController::class, 'update']);
         Route::delete('/categories/{category}', [AdminCategoryController::class, 'destroy']);
 
-        // Marques
         Route::get('/brands', [AdminBrandController::class, 'index']);
         Route::post('/brands', [AdminBrandController::class, 'store']);
         Route::put('/brands/{brand}', [AdminBrandController::class, 'update']);
         Route::delete('/brands/{brand}', [AdminBrandController::class, 'destroy']);
 
-        // Produits + stock
         Route::get('/products', [AdminProductController::class, 'index']);
         Route::post('/products', [AdminProductController::class, 'store']);
         Route::get('/products/{product}', [AdminProductController::class, 'show']);
@@ -88,7 +94,6 @@ Route::prefix('v1')->group(function () {
         Route::delete('/products/{product}', [AdminProductController::class, 'destroy']);
         Route::post('/products/{id}/restore', [AdminProductController::class, 'restore']);
 
-        // Photos produit
         Route::post('/products/{product}/images', [AdminProductImageController::class, 'store']);
         Route::put('/products/{product}/images/reorder', [AdminProductImageController::class, 'reorder']);
         Route::delete('/products/{product}/images/{image}', [AdminProductImageController::class, 'destroy']);

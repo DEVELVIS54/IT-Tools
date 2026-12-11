@@ -1,19 +1,50 @@
-<main class="j1">
-  <h1>IT Tools<br /><span>Le matériel informatique qui vous suit</span></h1>
+<section class="hero">
+  <div class="hero-texte">
+    <h1>Le matériel informatique<br /><span>qui vous suit</span></h1>
+    <p>Ordinateurs, composants, périphériques et accessoires. Paiement sécurisé, livraison rapide à Ouagadougou.</p>
+    <div class="hero-actions">
+      <a routerLink="/catalogue" class="btn btn-primary">Voir le catalogue</a>
+      <a routerLink="/catalogue" [queryParams]="{ sort: 'populaire' }" class="btn btn-outline">Meilleures ventes</a>
+    </div>
+    <ul class="atouts">
+      <li>Livraison rapide</li>
+      <li>Paiement sécurisé</li>
+      <li>Support 7j/7</li>
+    </ul>
+  </div>
+</section>
 
-  @switch (status()) {
-    @case ('chargement') {
-      <p class="etat">Connexion à l'API…</p>
+<section class="bloc">
+  <h2>Nos catégories</h2>
+  <div class="categories">
+    @for (c of categories(); track c.id) {
+      <a [routerLink]="['/categorie', c.slug]" class="categorie">
+        <span class="cat-nom">{{ c.name }}</span>
+        <span class="fleche">→</span>
+      </a>
     }
-    @case ('ok') {
-      <ul class="checks">
-        <li><span class="dot ok"></span> API Laravel : OK</li>
-        <li><span class="dot" [class.ok]="health()?.mysql"></span> MySQL : {{ health()?.mysql ? 'OK' : 'KO' }}</li>
-        <li><span class="dot" [class.ok]="health()?.mongodb"></span> MongoDB : {{ health()?.mongodb ? 'OK' : 'KO' }}</li>
-      </ul>
-    }
-    @case ('erreur') {
-      <p class="etat erreur">L'API ne répond pas. Vérifiez : docker compose ps</p>
-    }
+  </div>
+</section>
+
+<section class="bloc">
+  <div class="bloc-tete">
+    <h2>Meilleures ventes</h2>
+    <a routerLink="/catalogue" class="voir-tout">Tout voir →</a>
+  </div>
+  @if (loading()) {
+    <p class="etat">Chargement…</p>
+  } @else {
+    <div class="grille">
+      @for (p of featured(); track p.id) {
+        <app-carte-produit [produit]="p" (ajouter)="ajouterAuPanier($event)" />
+      }
+    </div>
   }
-</main>
+</section>
+
+<section class="reassurance">
+  <div><strong>Livraison</strong><span>Partout à Ouagadougou</span></div>
+  <div><strong>Paiement sécurisé</strong><span>Orange Money, Moov Money, carte</span></div>
+  <div><strong>Retours</strong><span>Produits garantis</span></div>
+  <div><strong>Support</strong><span>Chat, WhatsApp, téléphone</span></div>
+</section>
