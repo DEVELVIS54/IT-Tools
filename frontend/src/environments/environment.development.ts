@@ -4,7 +4,7 @@ export const environment = {
   reverb: {
     key: 'ittools-key',
     host: 'localhost',
-    port: 8080,
+    port: 8081,
     scheme: 'http' as 'http' | 'https',
   },
 };
