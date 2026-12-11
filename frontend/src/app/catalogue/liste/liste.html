@@ -1,0 +1,90 @@
+<div class="entete">
+  <h1>{{ categorie()?.name ?? 'Tout le catalogue' }}</h1>
+  @if (categorie()?.description) {
+    <p>{{ categorie()!.description }}</p>
+  }
+</div>
+
+<div class="layout">
+  <aside class="filtres">
+    <div class="filtre">
+      <label>Recherche</label>
+      <input type="search" placeholder="Nom, SKU…" [(ngModel)]="recherche" (ngModelChange)="onRecherche()" />
+    </div>
+
+    <div class="filtre">
+      <label>Prix (FCFA)</label>
+      <div class="prix-champs">
+        <input type="number" placeholder="Min" [(ngModel)]="prixMin" (change)="recharger()" min="0" />
+        <input type="number" placeholder="Max" [(ngModel)]="prixMax" (change)="recharger()" min="0" />
+      </div>
+    </div>
+
+    <div class="filtre">
+      <label>Marques</label>
+      <div class="marques">
+        @for (b of brands(); track b.id) {
+          <label class="case">
+            <input type="checkbox" [checked]="marquesChoisies.has(b.slug)" (change)="basculerMarque(b.slug)" />
+            {{ b.name }} <span class="nb">({{ b.products_count }})</span>
+          </label>
+        }
+      </div>
+    </div>
+
+    <label class="case dispo">
+      <input type="checkbox" [(ngModel)]="enStock" (ngModelChange)="recharger()" />
+      En stock seulement
+    </label>
+
+    <button type="button" class="link" (click)="reinitialiser()">Réinitialiser les filtres</button>
+  </aside>
+
+  <section class="resultats">
+    <div class="barre">
+      @if (page()) {
+        <span>{{ page()!.pagination.total }} produit(s)</span>
+      }
+      <label class="tri">
+        Trier :
+        <select [(ngModel)]="tri" (ngModelChange)="recharger()">
+          <option value="populaire">Les plus populaires</option>
+          <option value="recent">Nouveautés</option>
+          <option value="prix_asc">Prix croissant</option>
+          <option value="prix_desc">Prix décroissant</option>
+          <option value="nom">Nom (A-Z)</option>
+        </select>
+      </label>
+    </div>
+
+    @if (marquesChoisies.size) {
+      <div class="actifs">
+        @for (slug of [...marquesChoisies]; track slug) {
+          <button type="button" class="chip" (click)="basculerMarque(slug)">{{ slug }} ✕</button>
+        }
+      </div>
+    }
+
+    @if (loading()) {
+      <p class="etat">Chargement…</p>
+    } @else if (page(); as p) {
+      @if (p.items.length === 0) {
+        <p class="vide">Aucun produit ne correspond à votre recherche.</p>
+      } @else {
+        <div class="grille">
+          @for (produit of p.items; track produit.id) {
+            <app-carte-produit [produit]="produit" (ajouter)="ajouterAuPanier($event)" />
+          }
+        </div>
+
+        @if (p.pagination.last_page > 1) {
+          <div class="pagination">
+            <button type="button" [disabled]="p.pagination.current_page <= 1" (click)="goTo(p.pagination.current_page - 1)">Précédent</button>
+            <span>Page {{ p.pagination.current_page }} / {{ p.pagination.last_page }}</span>
+            <button type="button" [disabled]="p.pagination.current_page >= p.pagination.last_page" (click)="goTo(p.pagination.current_page + 1)">Suivant</button>
+          </div>
+        }
+      }
+    }
+  </section>
+</div>

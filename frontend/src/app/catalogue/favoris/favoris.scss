@@ -1,0 +1,26 @@
+:host {
+  display: block;
+  padding: clamp(24px, 4vw, 40px) clamp(16px, 5vw, 64px);
+}
+
+.entete h1 {
+  font-size: 1.8rem;
+  font-weight: 800;
+  margin: 0 0 24px;
+}
+
+.grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 18px;
+}
+
+.vide,
+.etat {
+  color: var(--itt-muted);
+  padding: 40px 0;
+
+  .btn {
+    margin-top: 16px;
+  }
+}

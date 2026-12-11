@@ -8,6 +8,27 @@ export const routes: Routes = [
     title: 'IT Tools : matériel informatique',
   },
   {
+    path: 'catalogue',
+    loadComponent: () => import('./catalogue/liste/liste').then((m) => m.Liste),
+    title: 'Catalogue | IT Tools',
+  },
+  {
+    path: 'categorie/:slug',
+    loadComponent: () => import('./catalogue/liste/liste').then((m) => m.Liste),
+    title: 'Catégorie | IT Tools',
+  },
+  {
+    path: 'produit/:slug',
+    loadComponent: () => import('./catalogue/fiche-produit/fiche-produit').then((m) => m.FicheProduit),
+    title: 'Produit | IT Tools',
+  },
+  {
+    path: 'favoris',
+    canActivate: [authGuard],
+    loadComponent: () => import('./catalogue/favoris/favoris').then((m) => m.Favoris),
+    title: 'Mes favoris | IT Tools',
+  },
+  {
     path: 'connexion',
     canActivate: [guestGuard],
     loadComponent: () => import('./compte/connexion/connexion').then((m) => m.Connexion),
