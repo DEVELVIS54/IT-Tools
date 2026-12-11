@@ -55,8 +55,17 @@
         <p class="resume">{{ p.short_description }}</p>
       }
 
+      <div class="qte-ligne">
+        <div class="qte">
+          <button type="button" (click)="changerQuantite(-1)" [disabled]="quantite() <= 1">−</button>
+          <span>{{ quantite() }}</span>
+          <button type="button" (click)="changerQuantite(1)" [disabled]="quantite() >= p.stock">+</button>
+        </div>
+      </div>
       <div class="actions">
-        <button type="button" class="btn btn-primary" [disabled]="!p.in_stock">Ajouter au panier</button>
+        <button type="button" class="btn btn-primary" [disabled]="!p.in_stock" (click)="ajouterAuPanier()">
+          {{ ajoute() ? 'Ajouté ✓' : 'Ajouter au panier' }}
+        </button>
         @if (auth.isLoggedIn()) {
           <button type="button" class="btn btn-outline coeur" [class.actif]="favoris.isFavorite(p.id)" (click)="toggleFavori()">
             {{ favoris.isFavorite(p.id) ? '♥ En favori' : '♡ Favori' }}

@@ -13,6 +13,9 @@
 
   <nav class="nav">
     <a routerLink="/catalogue" routerLinkActive="active">Catalogue</a>
+    <a routerLink="/panier" routerLinkActive="active" class="panier-lien" aria-label="Panier">
+      🛒 @if (cart.count() > 0) { <span class="pastille">{{ cart.count() }}</span> }
+    </a>
     @if (auth.user(); as user) {
       @if (user.is_admin) {
         <a routerLink="/admin" routerLinkActive="active">Admin</a>

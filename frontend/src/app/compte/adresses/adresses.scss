@@ -1,0 +1,132 @@
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+
+  h2 {
+    font-size: 1.2rem;
+    margin: 0;
+  }
+}
+
+.btn-sm {
+  padding: 8px 16px;
+  font-size: 0.9rem;
+}
+
+.form {
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid var(--itt-border);
+  border-radius: var(--itt-radius);
+  margin-bottom: 20px;
+
+  label {
+    display: grid;
+    gap: 4px;
+    font-weight: 600;
+    font-size: 0.88rem;
+  }
+
+  input[type='text'],
+  input[type='tel'] {
+    padding: 9px 12px;
+    border: 1.5px solid var(--itt-border);
+    border-radius: var(--itt-radius-sm);
+    font: inherit;
+  }
+
+  .deux {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+
+    @media (max-width: 480px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 500;
+  }
+
+  .actions {
+    display: flex;
+    gap: 10px;
+  }
+}
+
+.liste {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.carte {
+  position: relative;
+  padding: 18px;
+  border: 1.5px solid var(--itt-border);
+  border-radius: var(--itt-radius);
+
+  &.defaut {
+    border-color: var(--itt-green);
+  }
+
+  em {
+    color: var(--itt-muted);
+    font-style: normal;
+  }
+
+  p {
+    color: var(--itt-muted);
+    font-size: 0.9rem;
+    margin: 8px 0 12px;
+  }
+
+  .tag {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    background: var(--itt-green-soft);
+    color: var(--itt-green-dark);
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: var(--itt-radius-pill);
+  }
+}
+
+.row-actions {
+  display: flex;
+  gap: 12px;
+
+  button {
+    background: none;
+    border: none;
+    color: var(--itt-green);
+    font-weight: 600;
+    font-size: 0.88rem;
+    padding: 0;
+
+    &.danger {
+      color: var(--itt-status-cancelled);
+    }
+  }
+}
+
+.vide {
+  color: var(--itt-muted);
+}
+
+.alert.error {
+  padding: 12px 16px;
+  border-radius: var(--itt-radius-sm);
+  background: #fdecec;
+  color: #a12f2f;
+  margin-bottom: 16px;
+}

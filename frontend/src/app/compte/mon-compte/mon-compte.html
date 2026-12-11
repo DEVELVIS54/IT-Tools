@@ -1,32 +1,49 @@
 @if (auth.user(); as user) {
-  <section class="card">
-    <h1>Mon compte<br /><span>{{ user.full_name }}</span></h1>
+  <div class="wrap">
+    <h1>Mon compte</h1>
 
-    @if (welcome) {
-      <p class="alert success">Bienvenue sur IT Tools ! Votre compte est créé.</p>
-    }
+    <nav class="onglets">
+      <button type="button" [class.actif]="onglet() === 'profil'" (click)="onglet.set('profil')">Profil</button>
+      <button type="button" [class.actif]="onglet() === 'securite'" (click)="onglet.set('securite')">Sécurité</button>
+      <button type="button" [class.actif]="onglet() === 'adresses'" (click)="onglet.set('adresses')">Adresses</button>
+      <button type="button" [class.actif]="onglet() === 'commandes'" (click)="onglet.set('commandes')">Commandes</button>
+    </nav>
 
-    @if (!user.email_verified) {
-      <p class="alert error">
-        Confirmez votre adresse e-mail grâce au lien reçu à <strong>{{ user.email }}</strong>.
-        La confirmation sera nécessaire pour passer commande.
-      </p>
-      <button type="button" class="btn btn-outline" (click)="resend()" [disabled]="sending()">
-        {{ sending() ? 'Envoi…' : 'Renvoyer l’e-mail de confirmation' }}
-      </button>
-      @if (notice()) {
-        <p class="sub">{{ notice() }}</p>
+    <div class="contenu">
+      @switch (onglet()) {
+        @case ('profil') {
+          @if (!user.email_verified) {
+            <div class="alert warn">
+              Confirmez votre adresse e-mail (lien envoyé à {{ user.email }}).
+              <button type="button" class="link" (click)="renvoyerVerification()">Renvoyer l'e-mail</button>
+              @if (envoiVerif()) { <span class="ok">{{ envoiVerif() }}</span> }
+            </div>
+          }
+          @if (profilMsg()) { <p class="alert success">{{ profilMsg() }}</p> }
+          @if (profilErr()) { <p class="alert error">{{ profilErr() }}</p> }
+          <form [formGroup]="profil" (ngSubmit)="enregistrerProfil()" class="form">
+            <div class="deux">
+              <label>Prénom<input type="text" formControlName="first_name" /></label>
+              <label>Nom<input type="text" formControlName="last_name" /></label>
+            </div>
+            <label>E-mail<input type="email" formControlName="email" /></label>
+            <label>Téléphone<input type="tel" formControlName="phone" placeholder="+226 ..." /></label>
+            <button type="submit" class="btn btn-primary btn-sm">Enregistrer</button>
+          </form>
+        }
+        @case ('securite') {
+          @if (mdpMsg()) { <p class="alert success">{{ mdpMsg() }}</p> }
+          @if (mdpErr()) { <p class="alert error">{{ mdpErr() }}</p> }
+          <form [formGroup]="motDePasse" (ngSubmit)="changerMotDePasse()" class="form">
+            <label>Mot de passe actuel<input type="password" formControlName="current_password" autocomplete="current-password" /></label>
+            <label>Nouveau mot de passe<input type="password" formControlName="password" autocomplete="new-password" /></label>
+            <label>Confirmer<input type="password" formControlName="password_confirmation" autocomplete="new-password" /></label>
+            <button type="submit" class="btn btn-primary btn-sm">Changer le mot de passe</button>
+          </form>
+        }
+        @case ('adresses') { <app-adresses /> }
+        @case ('commandes') { <app-commandes /> }
       }
-    }
-
-    <dl class="infos">
-      <dt>E-mail</dt>
-      <dd>{{ user.email }}</dd>
-      <dt>Téléphone</dt>
-      <dd>{{ user.phone || '—' }}</dd>
-      <dt>Rôle</dt>
-      <dd>{{ user.is_admin ? 'Administrateur' : 'Client' }}</dd>
-    </dl>
-    <p class="sub">Profil, adresses et commandes arrivent aux jours J5 et J6.</p>
-  </section>
+    </div>
+  </div>
 }

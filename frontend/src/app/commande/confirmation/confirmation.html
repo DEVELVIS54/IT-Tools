@@ -1,0 +1,30 @@
+<div class="wrap">
+  @if (order(); as o) {
+    <div class="succes">
+      <div class="coche">✓</div>
+      <h1>Commande enregistrée</h1>
+      <p>Votre commande <strong>{{ o.reference }}</strong> est en attente de paiement.</p>
+    </div>
+
+    <div class="carte">
+      <h2>Récapitulatif</h2>
+      @for (item of o.items; track item.product_id) {
+        <div class="art"><span>{{ item.quantity }} × {{ item.product_name }}</span><span>{{ fcfa(item.line_total) }}</span></div>
+      }
+      <div class="r"><span>Sous-total</span><span>{{ fcfa(o.subtotal) }}</span></div>
+      @if (o.discount > 0) { <div class="r"><span>Remise</span><span>−{{ fcfa(o.discount) }}</span></div> }
+      <div class="r"><span>Livraison</span><span>{{ fcfa(o.shipping_fee) }}</span></div>
+      <div class="r total"><span>Total</span><strong>{{ fcfa(o.total) }}</strong></div>
+    </div>
+
+    <div class="paiement">
+      <p>Le paiement en ligne (Orange Money, Moov Money, carte) sera disponible très bientôt.</p>
+      <div class="actions">
+        <a routerLink="/mon-compte" [queryParams]="{ onglet: 'commandes' }" class="btn btn-primary">Suivre mes commandes</a>
+        <a routerLink="/catalogue" class="btn btn-outline">Continuer mes achats</a>
+      </div>
+    </div>
+  } @else {
+    <p class="etat">Chargement…</p>
+  }
+</div>

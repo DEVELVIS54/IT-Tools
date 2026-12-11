@@ -1,0 +1,96 @@
+h2 {
+  font-size: 1.2rem;
+  margin: 0 0 16px;
+}
+
+.vide {
+  color: var(--itt-muted);
+}
+
+.liste {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.commande {
+  border: 1px solid var(--itt-border);
+  border-radius: var(--itt-radius);
+  overflow: hidden;
+}
+
+.tete {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  background: #fff;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--itt-grey-bg);
+  }
+
+  .ref {
+    font-weight: 700;
+  }
+
+  .date {
+    color: var(--itt-muted);
+    font-size: 0.88rem;
+  }
+
+  .statut {
+    font-weight: 600;
+    font-size: 0.85rem;
+
+    &.en_attente { color: var(--itt-status-pending); }
+    &.payee { color: var(--itt-status-paid); }
+    &.expediee { color: var(--itt-status-shipped); }
+    &.livree { color: var(--itt-status-delivered); }
+    &.annulee { color: var(--itt-status-cancelled); }
+  }
+
+  .montant {
+    font-weight: 800;
+  }
+
+  @media (max-width: 560px) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.detail {
+  padding: 16px;
+  border-top: 1px solid var(--itt-border);
+  background: var(--itt-grey-bg);
+
+  .art {
+    display: flex;
+    justify-content: space-between;
+    padding: 5px 0;
+    font-size: 0.9rem;
+    color: var(--itt-muted);
+  }
+
+  .r {
+    display: flex;
+    justify-content: space-between;
+    padding: 5px 0;
+    border-top: 1px solid var(--itt-border);
+
+    &.total {
+      font-weight: 800;
+    }
+  }
+
+  .livraison {
+    margin-top: 10px;
+    color: var(--itt-muted);
+    font-size: 0.85rem;
+  }
+}
