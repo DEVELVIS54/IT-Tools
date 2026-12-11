@@ -34,6 +34,18 @@ export const routes: Routes = [
     title: 'Commander | IT Tools',
   },
   {
+    path: 'paiement/simulation',
+    canActivate: [authGuard],
+    loadComponent: () => import('./commande/paiement-simulation/paiement-simulation').then((m) => m.PaiementSimulation),
+    title: 'Paiement | IT Tools',
+  },
+  {
+    path: 'paiement/retour',
+    canActivate: [authGuard],
+    loadComponent: () => import('./commande/paiement-retour/paiement-retour').then((m) => m.PaiementRetour),
+    title: 'Paiement | IT Tools',
+  },
+  {
     path: 'commande/confirmation/:id',
     canActivate: [authGuard],
     loadComponent: () => import('./commande/confirmation/confirmation').then((m) => m.Confirmation),

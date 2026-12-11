@@ -1,0 +1,22 @@
+<div class="wrap">
+  <div class="carte">
+    <div class="bandeau">Paiement (simulation)</div>
+    @if (order(); as o) {
+      <h1>{{ fcfa(o.total) }}</h1>
+      <p class="ref">Commande {{ o.reference }}</p>
+      <p class="moyens">Orange Money · Moov Money · Carte bancaire</p>
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary" [disabled]="traitement()" (click)="regler('approved')">
+          {{ traitement() ? 'Traitement…' : 'Simuler un paiement accepté' }}
+        </button>
+        <button type="button" class="btn btn-outline" [disabled]="traitement()" (click)="regler('declined')">
+          Simuler un refus
+        </button>
+      </div>
+      <p class="note">Cette page remplace l'interface FedaPay tant que les clés ne sont pas configurées. Aucune transaction réelle.</p>
+    } @else {
+      <p class="etat">Chargement…</p>
+    }
+  </div>
+</div>
