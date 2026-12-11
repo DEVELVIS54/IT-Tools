@@ -1,8 +1,6 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+// Annule les commandes non payées après 30 min, toutes les 5 minutes (section 15.5)
+Schedule::command('orders:cancel-stale')->everyFiveMinutes()->withoutOverlapping();
