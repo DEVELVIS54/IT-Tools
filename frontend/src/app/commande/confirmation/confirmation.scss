@@ -67,6 +67,9 @@
 .paiement {
   text-align: center;
 
+  .grand { width: 100%; max-width: 320px; padding: 14px; }
+  .moyens { color: var(--itt-muted); font-size: 0.85rem; margin: 10px 0 20px; }
+
   p {
     color: var(--itt-muted);
     margin-bottom: 16px;

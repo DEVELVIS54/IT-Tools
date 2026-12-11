@@ -22,7 +22,7 @@ h2 {
 .tete {
   width: 100%;
   display: grid;
-  grid-template-columns: 1fr auto auto auto;
+  grid-template-columns: 1fr auto auto auto auto;
   align-items: center;
   gap: 16px;
   padding: 16px;
@@ -62,6 +62,18 @@ h2 {
   @media (max-width: 560px) {
     grid-template-columns: 1fr 1fr;
   }
+}
+
+.payer {
+  padding: 6px 16px;
+  border: none;
+  background: var(--itt-green);
+  color: #fff;
+  border-radius: var(--itt-radius-pill);
+  font-weight: 700;
+  font-size: 0.85rem;
+
+  &:disabled { opacity: 0.6; }
 }
 
 .detail {

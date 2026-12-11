@@ -13,6 +13,11 @@
           <span class="date">{{ o.created_at | date: 'dd/MM/yyyy' }}</span>
           <span class="statut" [class]="classeStatut(o.status)">● {{ o.status_label }}</span>
           <span class="montant">{{ fcfa(o.total) }}</span>
+          @if (o.status === 'en_attente') {
+            <button type="button" class="payer" [disabled]="paiementId() === o.id" (click)="payer(o, $event)">
+              {{ paiementId() === o.id ? '…' : 'Payer' }}
+            </button>
+          }
         </button>
         @if (ouverte() === o.id && o.items) {
           <div class="detail">

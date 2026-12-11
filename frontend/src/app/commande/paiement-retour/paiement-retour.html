@@ -1,0 +1,31 @@
+<div class="wrap">
+  @switch (etat()) {
+    @case ('verification') {
+      <div class="bloc"><div class="spin"></div><p>Vérification du paiement…</p></div>
+    }
+    @case ('payee') {
+      <div class="bloc">
+        <div class="coche ok">✓</div>
+        <h1>Paiement confirmé</h1>
+        <p>Merci ! Votre commande est payée et va être préparée.</p>
+        <a routerLink="/mon-compte" [queryParams]="{ onglet: 'commandes' }" class="btn btn-primary">Suivre ma commande</a>
+      </div>
+    }
+    @case ('refusee') {
+      <div class="bloc">
+        <div class="coche ko">✕</div>
+        <h1>Paiement refusé</h1>
+        <p>Le paiement n'a pas abouti. Vous pouvez réessayer depuis vos commandes.</p>
+        <a routerLink="/mon-compte" [queryParams]="{ onglet: 'commandes' }" class="btn btn-primary">Mes commandes</a>
+      </div>
+    }
+    @case ('attente') {
+      <div class="bloc">
+        <div class="coche attente">…</div>
+        <h1>Paiement en cours de traitement</h1>
+        <p>Nous confirmerons votre paiement dès réception. Consultez vos commandes dans un instant.</p>
+        <a routerLink="/mon-compte" [queryParams]="{ onglet: 'commandes' }" class="btn btn-primary">Mes commandes</a>
+      </div>
+    }
+  }
+</div>

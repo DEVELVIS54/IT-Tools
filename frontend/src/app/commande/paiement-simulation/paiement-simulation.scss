@@ -1,0 +1,61 @@
+.wrap {
+  display: grid;
+  place-items: center;
+  min-height: 70vh;
+  padding: 24px;
+}
+
+.carte {
+  width: 100%;
+  max-width: 420px;
+  border: 1px solid var(--itt-border);
+  border-radius: var(--itt-radius);
+  overflow: hidden;
+  text-align: center;
+  box-shadow: var(--itt-shadow);
+}
+
+.bandeau {
+  background: var(--itt-dark);
+  color: #fff;
+  padding: 12px;
+  font-weight: 700;
+}
+
+h1 {
+  font-size: 2rem;
+  font-weight: 800;
+  margin: 28px 0 4px;
+}
+
+.ref {
+  color: var(--itt-muted);
+}
+
+.moyens {
+  color: var(--itt-muted);
+  font-size: 0.88rem;
+  margin: 12px 0 24px;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 28px;
+
+  .btn {
+    width: 100%;
+  }
+}
+
+.note {
+  color: var(--itt-muted);
+  font-size: 0.8rem;
+  padding: 20px 28px;
+}
+
+.etat {
+  padding: 48px;
+  color: var(--itt-muted);
+}

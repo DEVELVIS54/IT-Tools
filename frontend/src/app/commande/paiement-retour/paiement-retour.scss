@@ -1,0 +1,51 @@
+.wrap {
+  display: grid;
+  place-items: center;
+  min-height: 70vh;
+  padding: 24px;
+}
+
+.bloc {
+  text-align: center;
+  max-width: 440px;
+
+  h1 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin: 16px 0 8px;
+  }
+
+  p {
+    color: var(--itt-muted);
+    margin-bottom: 20px;
+  }
+}
+
+.coche {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 2rem;
+  color: #fff;
+
+  &.ok { background: var(--itt-green); }
+  &.ko { background: var(--itt-status-cancelled); }
+  &.attente { background: var(--itt-status-pending); }
+}
+
+.spin {
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 16px;
+  border: 4px solid var(--itt-border);
+  border-top-color: var(--itt-green);
+  border-radius: 50%;
+  animation: tourne 0.8s linear infinite;
+}
+
+@keyframes tourne {
+  to { transform: rotate(360deg); }
+}

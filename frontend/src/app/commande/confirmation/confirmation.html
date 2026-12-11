@@ -18,9 +18,16 @@
     </div>
 
     <div class="paiement">
-      <p>Le paiement en ligne (Orange Money, Moov Money, carte) sera disponible très bientôt.</p>
+      @if (o.status === 'en_attente') {
+        <button type="button" class="btn btn-primary grand" [disabled]="paiementEnCours()" (click)="payer()">
+          {{ paiementEnCours() ? 'Redirection…' : 'Payer maintenant' }}
+        </button>
+        <p class="moyens">Orange Money · Moov Money · Carte bancaire</p>
+      } @else {
+        <p>Cette commande est déjà réglée.</p>
+      }
       <div class="actions">
-        <a routerLink="/mon-compte" [queryParams]="{ onglet: 'commandes' }" class="btn btn-primary">Suivre mes commandes</a>
+        <a routerLink="/mon-compte" [queryParams]="{ onglet: 'commandes' }" class="btn btn-outline">Suivre mes commandes</a>
         <a routerLink="/catalogue" class="btn btn-outline">Continuer mes achats</a>
       </div>
     </div>
