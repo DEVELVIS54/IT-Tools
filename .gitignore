@@ -1,0 +1,9 @@
+.env
+*.env.local
+.DS_Store
+Thumbs.db
+.idea/
+node_modules/
+/backend/vendor/
+/frontend/dist/
+/frontend/.angular/

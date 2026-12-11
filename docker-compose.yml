@@ -1,0 +1,103 @@
+name: it-tools
+
+x-php: &php
+  image: it-tools/php:8.4
+  working_dir: /var/www/html
+  volumes:
+    - ./backend:/var/www/html
+
+services:
+  backend:
+    <<: *php
+    build:
+      context: ./docker/php
+    command: php artisan serve --host=0.0.0.0 --port=8000
+    environment:
+      PHP_CLI_SERVER_WORKERS: 4
+    ports:
+      - "8000:8000"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      mongodb:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+
+  reverb:
+    <<: *php
+    pull_policy: never
+    command: php artisan reverb:start --host=0.0.0.0 --port=8080 --debug
+    ports:
+      - "8080:8080"
+    depends_on:
+      - backend
+
+  queue:
+    <<: *php
+    pull_policy: never
+    command: php artisan queue:work --tries=3 --backoff=5
+    depends_on:
+      - backend
+
+  scheduler:
+    <<: *php
+    pull_policy: never
+    command: php artisan schedule:work
+    depends_on:
+      - backend
+
+  frontend:
+    image: node:24-bookworm-slim
+    working_dir: /app
+    command: sh -c "if [ ! -d node_modules/@angular/core ]; then npm ci; fi && npx ng serve --host 0.0.0.0 --port 4200 --poll 2000"
+    environment:
+      API_TARGET: http://backend:8000
+      NG_CLI_ANALYTICS: "false"
+    volumes:
+      - ./frontend:/app
+      - frontend_node_modules:/app/node_modules
+    ports:
+      - "4200:4200"
+    depends_on:
+      - backend
+
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: it_tools
+      MYSQL_USER: it_tools
+      MYSQL_PASSWORD: it_tools_secret
+      MYSQL_ROOT_PASSWORD: root_secret
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot_secret"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  mongodb:
+    image: mongo:8.0
+    ports:
+      - "27018:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+
+volumes:
+  mysql_data:
+  mongo_data:
+  frontend_node_modules:

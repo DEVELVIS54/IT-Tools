@@ -1,0 +1,83 @@
+/* IT Tools : charte graphique globale */
+:root {
+  --itt-green: #146c3c;
+  --itt-green-dark: #0f5530;
+  --itt-green-soft: #eaf2ed;
+  --itt-dark: #111418;
+  --itt-white: #ffffff;
+  --itt-grey-bg: #f6f8f7;
+  --itt-border: #e3e7e5;
+  --itt-text: #1d2329;
+  --itt-muted: #5b6470;
+
+  --itt-radius: 20px;
+  --itt-radius-sm: 12px;
+  --itt-radius-pill: 999px;
+  --itt-shadow: 0 6px 24px rgba(17, 20, 24, 0.06);
+
+  --itt-status-pending: #e08a00;
+  --itt-status-paid: #1f9d55;
+  --itt-status-shipped: #2563eb;
+  --itt-status-delivered: #146c3c;
+  --itt-status-cancelled: #d64545;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--itt-white);
+  color: var(--itt-text);
+  font-family: 'Plus Jakarta Sans', 'Poppins', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border-radius: var(--itt-radius-pill);
+  border: 2px solid var(--itt-green);
+  font-weight: 700;
+  transition: background 0.2s, color 0.2s;
+}
+
+.btn-primary {
+  background: var(--itt-green);
+  color: var(--itt-white);
+
+  &:hover {
+    background: var(--itt-green-dark);
+  }
+}
+
+.btn-outline {
+  background: transparent;
+  color: var(--itt-green);
+
+  &:hover {
+    background: var(--itt-green-soft);
+  }
+}

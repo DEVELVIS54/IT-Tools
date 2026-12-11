@@ -1,0 +1,22 @@
+<main class="j1">
+  <h1>IT Tools<br /><span>Jour 1 : environnement prêt</span></h1>
+
+  @switch (status()) {
+    @case ('chargement') {
+      <p class="etat">Connexion à l'API…</p>
+    }
+    @case ('ok') {
+      <ul class="checks">
+        <li><span class="dot ok"></span> API Laravel : OK</li>
+        <li><span class="dot" [class.ok]="health()?.mysql"></span> MySQL : {{ health()?.mysql ? 'OK' : 'KO' }}</li>
+        <li><span class="dot" [class.ok]="health()?.mongodb"></span> MongoDB : {{ health()?.mongodb ? 'OK' : 'KO' }}</li>
+      </ul>
+      <p class="etat">Réponse reçue à {{ health()?.time }}</p>
+    }
+    @case ('erreur') {
+      <p class="etat erreur">L'API ne répond pas. Vérifiez : docker compose ps</p>
+    }
+  }
+</main>
+
+<router-outlet />
