@@ -1,0 +1,41 @@
+<section class="card">
+  <h1>Nouveau<br /><span>mot de passe</span></h1>
+
+  @if (!token || !email) {
+    <p class="alert error">Lien invalide ou incomplet. Demandez un nouveau lien.</p>
+    <div class="links">
+      <a routerLink="/mot-de-passe-oublie">Demander un nouveau lien</a>
+    </div>
+  } @else {
+    <p class="sub">Compte : <strong>{{ email }}</strong></p>
+
+    @if (error()) {
+      <p class="alert error" role="alert">{{ error() }}</p>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <label>
+        Nouveau mot de passe
+        <input
+          type="password"
+          formControlName="password"
+          autocomplete="new-password"
+          [class.invalid]="form.controls.password.touched && form.controls.password.invalid"
+        />
+        @if (form.controls.password.touched && form.controls.password.invalid) {
+          <span class="field-error">8 caractères minimum, avec au moins une lettre et un chiffre.</span>
+        }
+      </label>
+      <label>
+        Confirmer le mot de passe
+        <input type="password" formControlName="password_confirmation" autocomplete="new-password" />
+        @if (form.hasError('mismatch') && form.controls.password_confirmation.touched) {
+          <span class="field-error">Les deux mots de passe ne correspondent pas.</span>
+        }
+      </label>
+      <button type="submit" class="btn btn-primary" [disabled]="loading()">
+        {{ loading() ? 'Enregistrement…' : 'Enregistrer' }}
+      </button>
+    </form>
+  }
+</section>

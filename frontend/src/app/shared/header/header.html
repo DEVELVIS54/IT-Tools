@@ -1,0 +1,19 @@
+<header class="header">
+  <a routerLink="/" class="logo">
+    <span class="logo-mark">IT</span>
+    <span class="logo-text">IT Tools</span>
+  </a>
+
+  <nav class="nav">
+    @if (auth.user(); as user) {
+      @if (user.is_admin) {
+        <a routerLink="/admin" routerLinkActive="active">Administration</a>
+      }
+      <a routerLink="/mon-compte" routerLinkActive="active">Bonjour, {{ user.first_name }}</a>
+      <button type="button" class="link" (click)="logout()">Déconnexion</button>
+    } @else {
+      <a routerLink="/connexion" routerLinkActive="active">Connexion</a>
+      <a routerLink="/inscription" class="btn btn-primary btn-sm">Créer un compte</a>
+    }
+  </nav>
+</header>

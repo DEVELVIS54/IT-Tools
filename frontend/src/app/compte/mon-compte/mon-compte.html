@@ -1,0 +1,32 @@
+@if (auth.user(); as user) {
+  <section class="card">
+    <h1>Mon compte<br /><span>{{ user.full_name }}</span></h1>
+
+    @if (welcome) {
+      <p class="alert success">Bienvenue sur IT Tools ! Votre compte est créé.</p>
+    }
+
+    @if (!user.email_verified) {
+      <p class="alert error">
+        Confirmez votre adresse e-mail grâce au lien reçu à <strong>{{ user.email }}</strong>.
+        La confirmation sera nécessaire pour passer commande.
+      </p>
+      <button type="button" class="btn btn-outline" (click)="resend()" [disabled]="sending()">
+        {{ sending() ? 'Envoi…' : 'Renvoyer l’e-mail de confirmation' }}
+      </button>
+      @if (notice()) {
+        <p class="sub">{{ notice() }}</p>
+      }
+    }
+
+    <dl class="infos">
+      <dt>E-mail</dt>
+      <dd>{{ user.email }}</dd>
+      <dt>Téléphone</dt>
+      <dd>{{ user.phone || '—' }}</dd>
+      <dt>Rôle</dt>
+      <dd>{{ user.is_admin ? 'Administrateur' : 'Client' }}</dd>
+    </dl>
+    <p class="sub">Profil, adresses et commandes arrivent aux jours J5 et J6.</p>
+  </section>
+}

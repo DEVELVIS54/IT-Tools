@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -23,6 +24,9 @@ class UserFactory extends Factory
             'phone' => '+226 '.fake()->numerify('## ## ## ##'),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
+            'role' => UserRole::Client,
+            'is_blocked' => false,
+            'personalization_consent' => false,
             'remember_token' => Str::random(10),
         ];
     }
@@ -30,5 +34,15 @@ class UserFactory extends Factory
     public function unverified(): static
     {
         return $this->state(fn () => ['email_verified_at' => null]);
+    }
+
+    public function admin(): static
+    {
+        return $this->state(fn () => ['role' => UserRole::Admin]);
+    }
+
+    public function blocked(): static
+    {
+        return $this->state(fn () => ['is_blocked' => true]);
     }
 }
