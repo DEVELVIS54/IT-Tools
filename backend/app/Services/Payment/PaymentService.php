@@ -3,6 +3,7 @@
 namespace App\Services\Payment;
 
 use App\Contracts\PaymentGateway;
+use Illuminate\Http\Request;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Models\Order;
@@ -14,21 +15,27 @@ use Illuminate\Support\Facades\Log;
 
 /**
  * Orchestration du paiement : initialisation (une transaction par commande),
- * traitement du webhook (idempotent), passage de la commande à « payée ».
+ * traitement du webhook (idempotent), passage de la commande a "payee".
  */
 class PaymentService
 {
-    public function __construct(private readonly PaymentGateway $gateway) {}
+    private readonly PaymentGateway $gateway;
 
-    /**
-     * Initialise (ou réutilise) la transaction de paiement d'une commande.
-     * Une seule transaction FedaPay par commande (cahier des charges, section 15.3).
-     */
+    public function __construct()
+    {
+        $this->gateway = PaymentGatewayFactory::make();
+    }
+
+    /** Valide et decode un webhook via la passerelle. */
+    public function parseWebhook(Request $request): ?array
+    {
+        return $this->gateway->parseWebhook($request);
+    }
+
     public function initiate(Order $order): Payment
     {
         $payment = $order->payment;
 
-        // Transaction déjà créée et non échouée : on la réutilise
         if ($payment && $payment->fedapay_transaction_id && $payment->status === PaymentStatus::Pending) {
             return $payment;
         }
@@ -55,10 +62,6 @@ class PaymentService
         return $payment->payload['payment_url'] ?? null;
     }
 
-    /**
-     * Applique un statut reçu du prestataire (webhook ou vérification).
-     * Idempotent : une transaction déjà validée ne l'est pas deux fois.
-     */
     public function applyStatus(string $transactionId, string $providerStatus): void
     {
         $status = $this->mapStatus($providerStatus);
@@ -72,14 +75,13 @@ class PaymentService
             }
 
             if ($payment->status === $status) {
-                return; // déjà traité
+                return;
             }
 
             $order = $payment->order()->lockForUpdate()->first();
 
             if ($status === PaymentStatus::Approved) {
                 $payment->update(['status' => PaymentStatus::Approved, 'paid_at' => now()]);
-                // Passage en « payée » seulement depuis « en attente »
                 if ($order && $order->transitionTo(OrderStatus::Payee, ['paid_at' => now()])) {
                     Log::info('payment.approved', ['order' => $order->reference]);
                     AdminLogger::log(null, 'order.paid', $order, ['amount' => $order->total]);
