@@ -1,0 +1,90 @@
+<div class="page-head">
+  <h1>Produits</h1>
+  <a routerLink="/admin/produits/nouveau" class="btn btn-primary btn-sm">+ Nouveau produit</a>
+</div>
+
+@if (error()) {
+  <p class="alert error">{{ error() }}</p>
+}
+
+<div class="toolbar">
+  <input type="search" placeholder="Rechercher (nom, SKU)…" [(ngModel)]="search" (ngModelChange)="onSearch()" />
+  <select [(ngModel)]="categoryFilter" (ngModelChange)="onFilterChange()">
+    <option value="">Toutes les catégories</option>
+    @for (c of categories(); track c.id) {
+      <option [value]="c.slug">{{ c.name }}</option>
+    }
+  </select>
+  <select [(ngModel)]="stockFilter" (ngModelChange)="onFilterChange()">
+    <option value="">Tout le stock</option>
+    <option value="low">Stock faible</option>
+    <option value="out">En rupture</option>
+  </select>
+  <select [(ngModel)]="activeFilter" (ngModelChange)="onFilterChange()">
+    <option value="">Tous les statuts</option>
+    <option value="1">Actifs</option>
+    <option value="0">Inactifs</option>
+  </select>
+</div>
+
+@if (page(); as p) {
+  @if (p.items.length === 0) {
+    <p class="empty">Aucun produit ne correspond.</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th></th>
+          <th>Nom</th>
+          <th>Catégorie</th>
+          <th>Prix</th>
+          <th>Stock</th>
+          <th>Statut</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of p.items; track item.id) {
+          <tr>
+            <td>
+              @if (item.image) {
+                <img class="thumb" [src]="item.image.url_small" [alt]="item.image.alt || item.name" />
+              } @else {
+                <div class="thumb"></div>
+              }
+            </td>
+            <td>{{ item.name }}<br /><small>{{ item.brand }}</small></td>
+            <td>{{ item.category?.name }}</td>
+            <td>{{ fcfa(item.price) }}</td>
+            <td>
+              <span class="badge" [class]="stockLabel(item).cls">{{ stockLabel(item).text }}</span>
+            </td>
+            <td><span class="tag" [class.on]="item.is_featured">{{ item.is_featured ? 'En avant' : 'Standard' }}</span></td>
+            <td>
+              <div class="row-actions">
+                <a [routerLink]="['/admin/produits', item.id]">Modifier</a>
+                <button type="button" class="danger" (click)="remove(item)">Supprimer</button>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <div class="pagination">
+      <button type="button" [disabled]="p.pagination.current_page <= 1" (click)="goTo(p.pagination.current_page - 1)">
+        Précédent
+      </button>
+      <span>Page {{ p.pagination.current_page }} / {{ p.pagination.last_page }} · {{ p.pagination.total }} produits</span>
+      <button
+        type="button"
+        [disabled]="p.pagination.current_page >= p.pagination.last_page"
+        (click)="goTo(p.pagination.current_page + 1)"
+      >
+        Suivant
+      </button>
+    </div>
+  }
+} @else if (loading()) {
+  <p class="empty">Chargement…</p>
+}

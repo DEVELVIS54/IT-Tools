@@ -1,0 +1,141 @@
+<div class="page-head">
+  <h1>{{ isEdit ? 'Modifier le produit' : 'Nouveau produit' }}</h1>
+  <a routerLink="/admin/produits" class="btn btn-outline btn-sm">Retour à la liste</a>
+</div>
+
+@if (error()) {
+  <p class="alert error">{{ error() }}</p>
+}
+@if (success()) {
+  <p class="alert success">{{ success() }}</p>
+}
+
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate class="grille">
+  <!-- Colonne gauche : informations -->
+  <section class="col">
+    <h2>Informations</h2>
+
+    <label>
+      Nom
+      <input type="text" formControlName="name" />
+      @if (fieldErrors()['name']) { <span class="err">{{ fieldErrors()['name'] }}</span> }
+    </label>
+
+    <div class="deux">
+      <label>
+        Référence (SKU)
+        <input type="text" formControlName="sku" />
+        @if (fieldErrors()['sku']) { <span class="err">{{ fieldErrors()['sku'] }}</span> }
+      </label>
+      <label>
+        Catégorie
+        <select formControlName="category_id">
+          <option [ngValue]="null" disabled>Choisir…</option>
+          @for (c of categories(); track c.id) { <option [ngValue]="c.id">{{ c.name }}</option> }
+        </select>
+      </label>
+    </div>
+
+    <label>
+      Marque
+      <select formControlName="brand_id">
+        <option [ngValue]="null" disabled>Choisir…</option>
+        @for (b of brands(); track b.id) { <option [ngValue]="b.id">{{ b.name }}</option> }
+      </select>
+    </label>
+
+    <div class="deux">
+      <label>
+        Prix (FCFA)
+        <input type="number" formControlName="price" min="0" />
+        @if (fieldErrors()['price']) { <span class="err">{{ fieldErrors()['price'] }}</span> }
+      </label>
+      <label>
+        Prix barré (facultatif)
+        <input type="number" formControlName="compare_at_price" min="0" />
+        @if (fieldErrors()['compare_at_price']) { <span class="err">{{ fieldErrors()['compare_at_price'] }}</span> }
+      </label>
+    </div>
+
+    <label>
+      Description courte
+      <input type="text" formControlName="short_description" maxlength="300" />
+    </label>
+
+    <label>
+      Description
+      <textarea formControlName="description" rows="5"></textarea>
+    </label>
+
+    <div class="specs">
+      <div class="specs-head">
+        <span>Caractéristiques techniques</span>
+        <button type="button" class="link" (click)="addSpec()">+ Ajouter</button>
+      </div>
+      <div formArrayName="specs">
+        @for (spec of specs.controls; track $index) {
+          <div class="spec-row" [formGroupName]="$index">
+            <input type="text" formControlName="key" placeholder="Ex : Processeur" />
+            <input type="text" formControlName="value" placeholder="Ex : Core i5" />
+            <button type="button" class="danger" (click)="removeSpec($index)">✕</button>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Colonne droite : stock, options, photos -->
+  <section class="col">
+    <h2>Stock et options</h2>
+    <div class="deux">
+      <label>
+        Quantité en stock
+        <input type="number" formControlName="stock" min="0" />
+      </label>
+      <label>
+        Seuil d'alerte
+        <input type="number" formControlName="low_stock_threshold" min="0" />
+      </label>
+    </div>
+
+    <label class="check">
+      <input type="checkbox" formControlName="is_featured" /> Mettre en avant (meilleures ventes)
+    </label>
+    <label class="check">
+      <input type="checkbox" formControlName="is_active" /> Produit actif (visible sur le site)
+    </label>
+
+    <h2>Photos</h2>
+    @if (!isEdit) {
+      <p class="hint">Enregistrez le produit pour pouvoir ajouter des photos.</p>
+    } @else {
+      <div
+        class="dropzone"
+        (dragover)="$event.preventDefault()"
+        (drop)="onDrop($event)"
+        (click)="fileInput.click()"
+      >
+        <input #fileInput type="file" accept="image/jpeg,image/png,image/webp" multiple hidden (change)="onFileSelected($event)" />
+        <p>{{ uploading() ? 'Envoi en cours…' : 'Glissez des photos ici ou cliquez' }}</p>
+        <small>JPG, PNG ou WebP · 800 × 800 px minimum · 5 Mo max</small>
+      </div>
+
+      @if (images().length) {
+        <div class="gallery">
+          @for (img of images(); track img.id) {
+            <figure>
+              <img [src]="img.url_small" [alt]="img.alt || ''" />
+              <button type="button" class="danger" (click)="deleteImage(img)">Supprimer</button>
+            </figure>
+          }
+        </div>
+      }
+    }
+  </section>
+
+  <div class="actions">
+    <button type="submit" class="btn btn-primary" [disabled]="saving()">
+      {{ saving() ? 'Enregistrement…' : isEdit ? 'Enregistrer les modifications' : 'Créer le produit' }}
+    </button>
+  </div>
+</form>
