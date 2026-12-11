@@ -1,0 +1,33 @@
+<section class="card">
+  <h1>Mot de passe<br /><span>oublié ?</span></h1>
+  <p class="sub">Indiquez votre adresse e-mail : nous vous enverrons un lien pour en choisir un nouveau.</p>
+
+  @if (success()) {
+    <p class="alert success">{{ success() }}</p>
+  } @else {
+    @if (error()) {
+      <p class="alert error" role="alert">{{ error() }}</p>
+    }
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <label>
+        Adresse e-mail
+        <input
+          type="email"
+          formControlName="email"
+          autocomplete="email"
+          [class.invalid]="form.controls.email.touched && form.controls.email.invalid"
+        />
+        @if (form.controls.email.touched && form.controls.email.invalid) {
+          <span class="field-error">Saisissez une adresse e-mail valide.</span>
+        }
+      </label>
+      <button type="submit" class="btn btn-primary" [disabled]="loading()">
+        {{ loading() ? 'Envoi…' : 'Recevoir le lien' }}
+      </button>
+    </form>
+  }
+
+  <div class="links">
+    <a routerLink="/connexion">Retour à la connexion</a>
+  </div>
+</section>

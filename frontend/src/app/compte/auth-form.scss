@@ -1,0 +1,146 @@
+:host {
+  display: block;
+  padding: 48px 16px 80px;
+}
+
+.card {
+  max-width: 460px;
+  margin: 0 auto;
+  padding: 40px clamp(20px, 5vw, 40px);
+  border-radius: var(--itt-radius);
+  background: var(--itt-white);
+  box-shadow: var(--itt-shadow);
+  border: 1px solid var(--itt-border);
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: 1.8rem;
+  font-weight: 800;
+  line-height: 1.2;
+
+  span {
+    color: var(--itt-green);
+  }
+}
+
+.sub {
+  margin: 0 0 28px;
+  color: var(--itt-muted);
+}
+
+form {
+  display: grid;
+  gap: 18px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+
+  @media (max-width: 480px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+label {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+input[type='text'],
+input[type='email'],
+input[type='tel'],
+input[type='password'] {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1.5px solid var(--itt-border);
+  border-radius: var(--itt-radius-sm);
+  font: inherit;
+  background: var(--itt-white);
+  transition: border-color 0.2s;
+
+  &:focus {
+    outline: none;
+    border-color: var(--itt-green);
+  }
+
+  &.invalid {
+    border-color: var(--itt-status-cancelled);
+  }
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+
+.field-error {
+  color: var(--itt-status-cancelled);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.alert {
+  padding: 12px 16px;
+  border-radius: var(--itt-radius-sm);
+  font-weight: 500;
+  font-size: 0.92rem;
+
+  &.error {
+    background: #fdecec;
+    color: #a12f2f;
+  }
+
+  &.success {
+    background: var(--itt-green-soft);
+    color: var(--itt-green-dark);
+  }
+}
+
+button[type='submit'] {
+  width: 100%;
+  margin-top: 4px;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.links {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 22px;
+  font-size: 0.92rem;
+
+  a {
+    color: var(--itt-green);
+    font-weight: 600;
+  }
+}
+
+.infos {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 10px 16px;
+  margin: 28px 0 8px;
+  padding-top: 20px;
+  border-top: 1px solid var(--itt-border);
+
+  dt {
+    color: var(--itt-muted);
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+  }
+}
