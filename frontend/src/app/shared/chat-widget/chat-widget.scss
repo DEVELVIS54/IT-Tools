@@ -1,0 +1,153 @@
+.chat-widget {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.bouton {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: none;
+  background: var(--itt-green);
+  color: #fff;
+  font-size: 1.5rem;
+  box-shadow: 0 8px 24px rgba(20, 108, 60, 0.4);
+  cursor: pointer;
+
+  &.actif {
+    background: var(--itt-dark);
+  }
+}
+
+.panneau {
+  width: 320px;
+  max-width: calc(100vw - 40px);
+  background: #fff;
+  border-radius: var(--itt-radius);
+  box-shadow: 0 16px 48px rgba(17, 20, 24, 0.22);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  background: var(--itt-green);
+  color: #fff;
+  font-weight: 700;
+
+  button {
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 1rem;
+  }
+}
+
+.contact {
+  display: flex;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--itt-border);
+
+  .btn-contact {
+    flex: 1;
+    text-align: center;
+    padding: 8px;
+    border-radius: var(--itt-radius-sm);
+    font-weight: 700;
+    font-size: 0.85rem;
+
+    &.wa {
+      background: #25d366;
+      color: #fff;
+    }
+
+    &.tel {
+      background: var(--itt-green-soft);
+      color: var(--itt-green-dark);
+    }
+  }
+}
+
+.fil {
+  height: 260px;
+  overflow-y: auto;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--itt-grey-bg);
+}
+
+.bulle {
+  max-width: 80%;
+  padding: 8px 12px;
+  border-radius: 14px;
+  font-size: 0.9rem;
+  line-height: 1.35;
+
+  &.admin {
+    align-self: flex-start;
+    background: #fff;
+    border: 1px solid var(--itt-border);
+  }
+
+  &.moi {
+    align-self: flex-end;
+    background: var(--itt-green);
+    color: #fff;
+  }
+}
+
+.vide,
+.indispo,
+.connexion {
+  color: var(--itt-muted);
+  font-size: 0.88rem;
+  padding: 16px;
+  text-align: center;
+
+  a {
+    color: var(--itt-green);
+    font-weight: 700;
+  }
+}
+
+.indispo {
+  color: var(--itt-status-pending);
+  padding: 8px 16px;
+}
+
+.saisie {
+  display: flex;
+  border-top: 1px solid var(--itt-border);
+
+  input {
+    flex: 1;
+    border: none;
+    padding: 12px 16px;
+    font: inherit;
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  button {
+    border: none;
+    background: var(--itt-green);
+    color: #fff;
+    padding: 0 18px;
+    font-size: 1rem;
+  }
+}
