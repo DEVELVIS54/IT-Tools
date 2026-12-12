@@ -42,18 +42,6 @@ if ($LASTEXITCODE -eq 0) { git checkout -q feature/chat-ui } else { git checkout
 Check "branche"
 Info "Branche : $(git branch --show-current)"
 
-# Autorise la dependance CommonJS pusher-js (supprime l'avertissement de build)
-Titre "Configuration du build (pusher-js)"
-$ngJson = Join-Path $Root 'frontend\angular.json'
-$ng = Get-Content $ngJson -Raw
-if ($ng -notmatch 'allowedCommonJsDependencies') {
-    $ng = $ng -replace '("options"\s*:\s*\{)(\s*"outputPath")', '$1' + "`n            `"allowedCommonJsDependencies`": [`"pusher-js`"]," + '$2'
-    [System.IO.File]::WriteAllText($ngJson, $ng, (New-Object System.Text.UTF8Encoding($false)))
-    Info "allowedCommonJsDependencies ajoute"
-} else {
-    Info "allowedCommonJsDependencies deja present"
-}
-
 # =====================================================================
 Titre "Fichiers Angular"
 # =====================================================================
