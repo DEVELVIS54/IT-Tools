@@ -1,0 +1,22 @@
+# Reverse proxy unique. HTTPS automatique (Let's Encrypt) des qu'un vrai
+# domaine est fourni via la variable DOMAIN. Sinon (localhost), Caddy sert
+# en HTTPS avec un certificat local pour les tests.
+{$DOMAIN:localhost} {
+	encode zstd gzip
+
+	# WebSocket Reverb (le client se connecte a wss://DOMAINE/app/<cle>)
+	handle /app/* {
+		reverse_proxy reverb:8080
+	}
+
+	# API Laravel + authentification Sanctum + diffusion + fichiers publics
+	@backend path /api/* /sanctum/* /broadcasting/* /storage/* /up
+	handle @backend {
+		reverse_proxy backend:8000
+	}
+
+	# Tout le reste : application Angular
+	handle {
+		reverse_proxy frontend:80
+	}
+}

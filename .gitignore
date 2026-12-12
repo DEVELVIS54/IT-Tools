@@ -7,3 +7,6 @@ node_modules/
 /backend/vendor/
 /frontend/dist/
 /frontend/.angular/
+# Production (secrets - ne jamais versionner)
+/.env
+backend/.env.production
