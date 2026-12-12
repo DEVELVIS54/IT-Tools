@@ -3,7 +3,8 @@ export const environment = {
   apiUrl: '/api/v1',
   reverb: {
     key: 'ittools-key',
-    host: 'it-tools-reverb.onrender.com',
+    // Meme domaine que le site : Caddy route wss://DOMAINE/app vers Reverb.
+    host: typeof window !== 'undefined' ? window.location.hostname : 'localhost',
     port: 443,
     scheme: 'https' as 'http' | 'https',
   },

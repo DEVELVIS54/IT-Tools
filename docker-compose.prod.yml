@@ -1,0 +1,113 @@
+# =====================================================================
+#  IT Tools - Production (un seul serveur Docker)
+#  Tout derriere Caddy (HTTPS automatique) sur un seul domaine :
+#    https://DOMAINE/            -> frontend Angular (nginx)
+#    https://DOMAINE/api, /sanctum, /broadcasting, /storage -> Laravel
+#    wss://DOMAINE/app/...       -> Reverb (WebSocket)
+#  Les bases ne sont PAS exposees a l'exterieur (acces interne uniquement).
+# =====================================================================
+name: it-tools-prod
+
+x-php: &php
+  build:
+    context: .
+    dockerfile: docker/php/Dockerfile.prod
+  image: it-tools/app:prod
+  restart: unless-stopped
+  env_file:
+    - ./backend/.env.production
+  volumes:
+    - app_storage:/var/www/html/storage/app/public
+  depends_on:
+    mysql:
+      condition: service_healthy
+    mongodb:
+      condition: service_healthy
+
+services:
+  caddy:
+    image: caddy:2.8-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    volumes:
+      - ./docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - backend
+      - frontend
+      - reverb
+
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/frontend/Dockerfile.prod
+    image: it-tools/frontend:prod
+    restart: unless-stopped
+    depends_on:
+      - backend
+
+  backend:
+    <<: *php
+    environment:
+      PHP_CLI_SERVER_WORKERS: 4
+    entrypoint: ["/usr/local/bin/entrypoint.prod.sh"]
+
+  reverb:
+    <<: *php
+    pull_policy: never
+    entrypoint: ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=8080"]
+    depends_on:
+      - backend
+
+  queue:
+    <<: *php
+    pull_policy: never
+    entrypoint: ["php", "artisan", "queue:work", "--tries=3", "--backoff=5"]
+    depends_on:
+      - backend
+
+  scheduler:
+    <<: *php
+    pull_policy: never
+    entrypoint: ["php", "artisan", "schedule:work"]
+    depends_on:
+      - backend
+
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: it_tools
+      MYSQL_USER: it_tools
+      MYSQL_PASSWORD: it_tools_prod_secret
+      MYSQL_ROOT_PASSWORD: root_prod_secret
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot_prod_secret"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  mongodb:
+    image: mongo:8.0
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  mysql_data:
+  mongo_data:
+  app_storage:
+  caddy_data:
+  caddy_config:
