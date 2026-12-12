@@ -1,0 +1,17 @@
+.paie {
+  font-weight: 600;
+  font-size: 0.82rem;
+  text-transform: capitalize;
+
+  &.approved { color: var(--itt-status-paid); }
+  &.pending { color: var(--itt-status-pending); }
+  &.declined,
+  &.canceled { color: var(--itt-status-cancelled); }
+  &.refunded { color: var(--itt-muted); }
+}
+
+.tx {
+  font-family: monospace;
+  font-size: 0.82rem;
+  color: var(--itt-muted);
+}

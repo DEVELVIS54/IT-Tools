@@ -1,0 +1,62 @@
+<div class="page-head"><h1>Tableau de bord</h1></div>
+
+@if (loading()) {
+  <p class="empty">Chargement…</p>
+} @else if (data(); as d) {
+  <div class="kpis">
+    <div class="kpi"><span class="lbl">Ventes du jour</span><span class="val">{{ fcfa(d.today_sales) }}</span></div>
+    <div class="kpi"><span class="lbl">Ventes du mois</span><span class="val">{{ fcfa(d.month_sales) }}</span></div>
+    <div class="kpi"><span class="lbl">Commandes en attente</span><span class="val">{{ d.pending_orders }}</span></div>
+    <div class="kpi alerte" [class.on]="d.out_of_stock > 0"><span class="lbl">Ruptures de stock</span><span class="val">{{ d.out_of_stock }}</span></div>
+    <div class="kpi alerte" [class.on]="d.low_stock > 0"><span class="lbl">Stock faible</span><span class="val">{{ d.low_stock }}</span></div>
+    <div class="kpi alerte" [class.on]="d.failed_payments > 0"><span class="lbl">Paiements échoués</span><span class="val">{{ d.failed_payments }}</span></div>
+  </div>
+
+  <div class="grille">
+    <section class="carte chart-carte">
+      <h2>Ventes des 30 derniers jours</h2>
+      <svg class="chart" viewBox="0 0 100 40" preserveAspectRatio="none">
+        @for (p of chart(); track p.date) {
+          <rect [attr.x]="p.x - 1" [attr.y]="40 - (p.h * 0.38)" width="2" [attr.height]="p.h * 0.38" rx="0.5"></rect>
+        }
+      </svg>
+    </section>
+
+    <section class="carte">
+      <h2>Top 5 produits</h2>
+      @if (d.top_products.length === 0) {
+        <p class="vide">Aucune vente pour l'instant.</p>
+      } @else {
+        <ol class="top">
+          @for (p of d.top_products; track p.product_id) {
+            <li><span>{{ p.name }}</span><strong>{{ p.quantity }}</strong></li>
+          }
+        </ol>
+      }
+    </section>
+  </div>
+
+  <section class="carte">
+    <div class="carte-tete">
+      <h2>Dernières commandes</h2>
+      <a routerLink="/admin/commandes" class="lien">Toutes les commandes →</a>
+    </div>
+    @if (d.recent_orders.length === 0) {
+      <p class="vide">Aucune commande.</p>
+    } @else {
+      <table>
+        <thead><tr><th>Référence</th><th>Client</th><th>Total</th><th>Statut</th></tr></thead>
+        <tbody>
+          @for (o of d.recent_orders; track o.id) {
+            <tr>
+              <td>{{ o.reference }}</td>
+              <td>{{ o.client }}</td>
+              <td>{{ fcfa(o.total) }}</td>
+              <td><span class="statut" [class]="statutClasse(o.status)">● {{ o.status_label }}</span></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </section>
+}

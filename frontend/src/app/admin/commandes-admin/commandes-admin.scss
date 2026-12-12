@@ -1,0 +1,93 @@
+.statut {
+  font-weight: 600;
+  font-size: 0.85rem;
+
+  &.en_attente { color: var(--itt-status-pending); }
+  &.payee { color: var(--itt-status-paid); }
+  &.expediee { color: var(--itt-status-shipped); }
+  &.livree { color: var(--itt-status-delivered); }
+  &.annulee { color: var(--itt-status-cancelled); }
+}
+
+.lien {
+  background: none;
+  border: none;
+  color: var(--itt-green);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.modale {
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 20, 24, 0.5);
+  display: grid;
+  place-items: center;
+  z-index: 200;
+  padding: 16px;
+}
+
+.modale-contenu {
+  background: #fff;
+  border-radius: var(--itt-radius);
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 24px;
+}
+
+.modale-tete {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  h2 {
+    margin: 0;
+    font-size: 1.2rem;
+  }
+
+  button {
+    background: none;
+    border: none;
+    font-size: 1.1rem;
+  }
+}
+
+.statut-ligne {
+  color: var(--itt-muted);
+  margin: 8px 0 16px;
+}
+
+.livraison {
+  background: var(--itt-grey-bg);
+  border-radius: var(--itt-radius-sm);
+  padding: 12px 14px;
+  font-size: 0.9rem;
+  margin-bottom: 16px;
+}
+
+.lignes {
+  width: 100%;
+
+  td {
+    padding: 6px 0;
+    border: none;
+
+    &.r {
+      text-align: right;
+    }
+  }
+
+  .total td {
+    font-weight: 800;
+    border-top: 2px solid var(--itt-dark);
+  }
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
