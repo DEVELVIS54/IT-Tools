@@ -1,0 +1,46 @@
+<div class="chat-widget">
+  @if (ouvert()) {
+    <div class="panneau">
+      <div class="entete">
+        <span>Besoin d'aide ?</span>
+        <button type="button" (click)="basculer()" aria-label="Fermer">✕</button>
+      </div>
+
+      <div class="contact">
+        @if (whatsapp(); as w) {
+          <a [href]="w" target="_blank" rel="noopener" class="btn-contact wa">WhatsApp</a>
+        }
+        @if (telephone(); as t) {
+          <a [href]="t" class="btn-contact tel">Appeler</a>
+        }
+      </div>
+
+      @if (auth.isLoggedIn()) {
+        @if (indisponible()) {
+          <p class="indispo">Chat momentanément indisponible. Utilisez WhatsApp ou l'appel.</p>
+        }
+        <div class="fil">
+          @for (m of messages(); track m.id) {
+            <div class="bulle" [class.moi]="!m.is_admin && m.sender_id === auth.user()?.id" [class.admin]="m.is_admin">
+              {{ m.body }}
+            </div>
+          } @empty {
+            <p class="vide">Écrivez-nous, nous répondons vite.</p>
+          }
+        </div>
+        <form class="saisie" (ngSubmit)="envoyer()">
+          <input type="text" placeholder="Votre message…" [(ngModel)]="brouillon" name="msg" autocomplete="off" />
+          <button type="submit" aria-label="Envoyer">➤</button>
+        </form>
+      } @else {
+        <p class="connexion">
+          <a routerLink="/connexion">Connectez-vous</a> pour discuter avec nous, ou joignez-nous par WhatsApp / appel.
+        </p>
+      }
+    </div>
+  }
+
+  <button type="button" class="bouton" (click)="basculer()" [class.actif]="ouvert()" aria-label="Ouvrir le chat">
+    {{ ouvert() ? '✕' : '💬' }}
+  </button>
+</div>

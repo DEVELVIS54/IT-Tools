@@ -28,6 +28,11 @@ export const ADMIN_ROUTES: Routes = [
         title: 'Modifier le produit | Admin IT Tools',
       },
       {
+        path: 'messages',
+        loadComponent: () => import('./messagerie/messagerie').then((m) => m.Messagerie),
+        title: 'Messages | Admin IT Tools',
+      },
+      {
         path: 'categories',
         loadComponent: () => import('./categories/categories').then((m) => m.Categories),
         title: 'Catégories | Admin IT Tools',
