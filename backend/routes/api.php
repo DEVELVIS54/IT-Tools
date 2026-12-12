@@ -3,6 +3,11 @@
 use App\Http\Controllers\Api\V1\Admin\AdminBrandController;
 use App\Http\Controllers\Api\V1\Admin\AdminCategoryController;
 use App\Http\Controllers\Api\V1\Admin\AdminProductController;
+use App\Http\Controllers\Api\V1\Admin\AdminChatController;
+use App\Http\Controllers\Api\V1\Admin\AdminCustomerController;
+use App\Http\Controllers\Api\V1\Admin\AdminDashboardController;
+use App\Http\Controllers\Api\V1\Admin\AdminOrderController;
+use App\Http\Controllers\Api\V1\Admin\AdminPaymentController;
 use App\Http\Controllers\Api\V1\Admin\AdminProductImageController;
 use App\Http\Controllers\Api\V1\AddressController;
 use App\Http\Controllers\Api\V1\Auth\AuthController;
@@ -11,11 +16,13 @@ use App\Http\Controllers\Api\V1\Auth\VerifyEmailController;
 use App\Http\Controllers\Api\V1\BrandController;
 use App\Http\Controllers\Api\V1\CartController;
 use App\Http\Controllers\Api\V1\CategoryController;
+use App\Http\Controllers\Api\V1\ChatController;
 use App\Http\Controllers\Api\V1\FavoriteController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\ProfileController;
+use App\Http\Controllers\Api\V1\SettingsController;
 use App\Http\Controllers\Api\V1\WebhookController;
 use App\Support\ApiResponse;
 use Illuminate\Support\Facades\DB;
@@ -42,6 +49,9 @@ Route::prefix('v1')->group(function () {
             'mongodb' => $mongodb,
         ], 'API IT Tools opérationnelle');
     });
+
+    // Paramètres publics de la boutique (contact, livraison, bandeau)
+    Route::get('/settings', [SettingsController::class, 'public']);
 
     /* ---------- Authentification (J2) ---------- */
     Route::prefix('auth')->group(function () {
@@ -107,6 +117,10 @@ Route::prefix('v1')->group(function () {
         // Paiement (J6)
         Route::post('/orders/{order}/pay', [PaymentController::class, 'pay'])->whereNumber('order');
         Route::get('/orders/{order}/payment-status', [PaymentController::class, 'status'])->whereNumber('order');
+
+        // Chat client (J7)
+        Route::get('/chat', [ChatController::class, 'show']);
+        Route::post('/chat', [ChatController::class, 'send']);
     });
 
     /* ---------- Webhook FedaPay (public, signe) ---------- */
@@ -115,6 +129,21 @@ Route::prefix('v1')->group(function () {
     /* ---------- Espace administrateur (J3) ---------- */
     Route::middleware(['auth:sanctum', 'not.blocked', 'admin'])->prefix('admin')->group(function () {
         Route::get('/ping', fn () => ApiResponse::success(['role' => 'admin'], 'Accès administrateur autorisé.'));
+
+        // Chat admin (J7)
+        Route::get('/chat/conversations', [AdminChatController::class, 'index']);
+        Route::get('/chat/conversations/{conversation}', [AdminChatController::class, 'show'])->whereNumber('conversation');
+        Route::post('/chat/conversations/{conversation}/reply', [AdminChatController::class, 'reply'])->whereNumber('conversation');
+
+        // Tableau de bord, commandes, clients, paiements (J8)
+        Route::get('/dashboard', [AdminDashboardController::class, 'index']);
+        Route::get('/orders', [AdminOrderController::class, 'index']);
+        Route::get('/orders/{order}', [AdminOrderController::class, 'show'])->whereNumber('order');
+        Route::patch('/orders/{order}/status', [AdminOrderController::class, 'updateStatus'])->whereNumber('order');
+        Route::get('/customers', [AdminCustomerController::class, 'index']);
+        Route::get('/customers/{customer}', [AdminCustomerController::class, 'show'])->whereNumber('customer');
+        Route::patch('/customers/{customer}/block', [AdminCustomerController::class, 'toggleBlock'])->whereNumber('customer');
+        Route::get('/payments', [AdminPaymentController::class, 'index']);
 
         Route::get('/categories', [AdminCategoryController::class, 'index']);
         Route::post('/categories', [AdminCategoryController::class, 'store']);
