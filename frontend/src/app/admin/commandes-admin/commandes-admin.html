@@ -1,0 +1,85 @@
+<div class="page-head"><h1>Commandes</h1></div>
+
+@if (error()) { <p class="alert error">{{ error() }}</p> }
+
+<div class="toolbar">
+  <input type="search" placeholder="Référence, client…" [(ngModel)]="recherche" (ngModelChange)="filtrer()" />
+  <select [(ngModel)]="statut" (ngModelChange)="filtrer()">
+    <option value="">Tous les statuts</option>
+    <option value="en_attente">En attente</option>
+    <option value="payee">Payée</option>
+    <option value="expediee">Expédiée</option>
+    <option value="livree">Livrée</option>
+    <option value="annulee">Annulée</option>
+  </select>
+</div>
+
+@if (page(); as p) {
+  @if (p.items.length === 0) {
+    <p class="empty">Aucune commande.</p>
+  } @else {
+    <table>
+      <thead><tr><th>Référence</th><th>Client</th><th>Total</th><th>Statut</th><th>Date</th><th></th></tr></thead>
+      <tbody>
+        @for (o of p.items; track o.id) {
+          <tr>
+            <td>{{ o.reference }}</td>
+            <td>{{ o.client }}</td>
+            <td>{{ fcfa(o.total) }}</td>
+            <td><span class="statut" [class]="statutClasse(o.status)">● {{ o.status_label }}</span></td>
+            <td>{{ o.created_at | date: 'dd/MM/yy HH:mm' }}</td>
+            <td><button type="button" class="lien" (click)="ouvrir(o.id)">Détail</button></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <div class="pagination">
+      <button type="button" [disabled]="p.pagination.current_page <= 1" (click)="goTo(p.pagination.current_page - 1)">Précédent</button>
+      <span>Page {{ p.pagination.current_page }} / {{ p.pagination.last_page }} · {{ p.pagination.total }}</span>
+      <button type="button" [disabled]="p.pagination.current_page >= p.pagination.last_page" (click)="goTo(p.pagination.current_page + 1)">Suivant</button>
+    </div>
+  }
+}
+
+@if (detail(); as o) {
+  <div class="modale" (click)="fermer()">
+    <div class="modale-contenu" (click)="$event.stopPropagation()">
+      <div class="modale-tete">
+        <h2>Commande {{ o.reference }}</h2>
+        <button type="button" (click)="fermer()" aria-label="Fermer">✕</button>
+      </div>
+      <p class="statut-ligne">
+        Statut : <span class="statut" [class]="statutClasse(o.status)">● {{ o.status_label }}</span>
+        @if (o.payment_status) { · Paiement : {{ o.payment_status }} }
+      </p>
+
+      <div class="livraison">
+        <strong>Livraison</strong><br />
+        {{ o.shipping_address['full_name'] }} · {{ o.shipping_address['phone'] }}<br />
+        {{ o.shipping_address['city'] }}@if (o.shipping_address['district']) {, {{ o.shipping_address['district'] }}}
+      </div>
+
+      <table class="lignes">
+        <tbody>
+          @for (item of o.items; track item.product_id) {
+            <tr><td>{{ item.quantity }} × {{ item.product_name }}</td><td class="r">{{ fcfa(item.line_total) }}</td></tr>
+          }
+          <tr><td>Sous-total</td><td class="r">{{ fcfa(o.subtotal) }}</td></tr>
+          @if (o.discount > 0) { <tr><td>Remise</td><td class="r">−{{ fcfa(o.discount) }}</td></tr> }
+          <tr><td>Livraison</td><td class="r">{{ fcfa(o.shipping_fee) }}</td></tr>
+          <tr class="total"><td>Total</td><td class="r">{{ fcfa(o.total) }}</td></tr>
+        </tbody>
+      </table>
+
+      @if (actions(o.status).length) {
+        <div class="actions">
+          @for (a of actions(o.status); track a.value) {
+            <button type="button" class="btn" [class.btn-primary]="a.value !== 'annulee'" [class.btn-outline]="a.value === 'annulee'" (click)="changerStatut(o, a.value)">
+              {{ a.label }}
+            </button>
+          }
+        </div>
+      }
+    </div>
+  </div>
+}

@@ -1,0 +1,109 @@
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.kpi {
+  padding: 18px;
+  border: 1px solid var(--itt-border);
+  border-radius: var(--itt-radius);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  .lbl {
+    color: var(--itt-muted);
+    font-size: 0.85rem;
+  }
+
+  .val {
+    font-size: 1.4rem;
+    font-weight: 800;
+  }
+
+  &.alerte.on {
+    border-color: var(--itt-status-pending);
+
+    .val {
+      color: var(--itt-status-pending);
+    }
+  }
+}
+
+.grille {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+
+  @media (max-width: 760px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.carte {
+  border: 1px solid var(--itt-border);
+  border-radius: var(--itt-radius);
+  padding: 20px;
+  margin-bottom: 16px;
+
+  h2 {
+    font-size: 1.05rem;
+    margin: 0 0 16px;
+  }
+}
+
+.carte-tete {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+
+  .lien {
+    color: var(--itt-green);
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+}
+
+.chart {
+  width: 100%;
+  height: 160px;
+
+  rect {
+    fill: var(--itt-green);
+    opacity: 0.85;
+  }
+}
+
+.top {
+  margin: 0;
+  padding-left: 18px;
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--itt-border);
+
+    strong {
+      color: var(--itt-green);
+    }
+  }
+}
+
+.statut {
+  font-weight: 600;
+  font-size: 0.85rem;
+
+  &.en_attente { color: var(--itt-status-pending); }
+  &.payee { color: var(--itt-status-paid); }
+  &.expediee { color: var(--itt-status-shipped); }
+  &.livree { color: var(--itt-status-delivered); }
+  &.annulee { color: var(--itt-status-cancelled); }
+}
+
+.vide {
+  color: var(--itt-muted);
+}

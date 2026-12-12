@@ -28,6 +28,21 @@ export const ADMIN_ROUTES: Routes = [
         title: 'Modifier le produit | Admin IT Tools',
       },
       {
+        path: 'commandes',
+        loadComponent: () => import('./commandes-admin/commandes-admin').then((m) => m.CommandesAdmin),
+        title: 'Commandes | Admin IT Tools',
+      },
+      {
+        path: 'clients',
+        loadComponent: () => import('./clients/clients').then((m) => m.Clients),
+        title: 'Clients | Admin IT Tools',
+      },
+      {
+        path: 'paiements',
+        loadComponent: () => import('./paiements/paiements').then((m) => m.Paiements),
+        title: 'Paiements | Admin IT Tools',
+      },
+      {
         path: 'messages',
         loadComponent: () => import('./messagerie/messagerie').then((m) => m.Messagerie),
         title: 'Messages | Admin IT Tools',

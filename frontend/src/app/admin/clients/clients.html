@@ -1,0 +1,81 @@
+<div class="page-head"><h1>Clients</h1></div>
+
+@if (error()) { <p class="alert error">{{ error() }}</p> }
+
+<div class="toolbar">
+  <input type="search" placeholder="Nom, e-mail…" [(ngModel)]="recherche" (ngModelChange)="filtrer()" />
+  <select [(ngModel)]="bloques" (ngModelChange)="filtrer()">
+    <option value="">Tous</option>
+    <option value="1">Bloqués</option>
+  </select>
+</div>
+
+@if (page(); as p) {
+  @if (p.items.length === 0) {
+    <p class="empty">Aucun client.</p>
+  } @else {
+    <table>
+      <thead><tr><th>Nom</th><th>E-mail</th><th>Commandes</th><th>Statut</th><th></th></tr></thead>
+      <tbody>
+        @for (c of p.items; track c.id) {
+          <tr>
+            <td>{{ c.full_name }}</td>
+            <td>{{ c.email }}</td>
+            <td>{{ c.orders_count }}</td>
+            <td>
+              @if (c.is_blocked) { <span class="tag bloque">Bloqué</span> }
+              @else if (!c.email_verified) { <span class="tag">Non vérifié</span> }
+              @else { <span class="tag on">Actif</span> }
+            </td>
+            <td>
+              <div class="row-actions">
+                <button type="button" (click)="ouvrir(c.id)">Fiche</button>
+                <button type="button" [class.danger]="!c.is_blocked" (click)="basculerBlocage(c)">
+                  {{ c.is_blocked ? 'Débloquer' : 'Bloquer' }}
+                </button>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <div class="pagination">
+      <button type="button" [disabled]="p.pagination.current_page <= 1" (click)="goTo(p.pagination.current_page - 1)">Précédent</button>
+      <span>Page {{ p.pagination.current_page }} / {{ p.pagination.last_page }} · {{ p.pagination.total }}</span>
+      <button type="button" [disabled]="p.pagination.current_page >= p.pagination.last_page" (click)="goTo(p.pagination.current_page + 1)">Suivant</button>
+    </div>
+  }
+}
+
+@if (detail(); as c) {
+  <div class="modale" (click)="fermer()">
+    <div class="modale-contenu" (click)="$event.stopPropagation()">
+      <div class="modale-tete">
+        <h2>{{ c.full_name }}</h2>
+        <button type="button" (click)="fermer()" aria-label="Fermer">✕</button>
+      </div>
+      <p class="infos">{{ c.email }} · {{ c.phone || '—' }}</p>
+      <p class="depense">Total dépensé : <strong>{{ fcfa(c.total_spent) }}</strong></p>
+      <button type="button" class="btn" [class.btn-outline]="!c.is_blocked" [class.btn-primary]="c.is_blocked" (click)="basculerBlocage(c)">
+        {{ c.is_blocked ? 'Débloquer ce compte' : 'Bloquer ce compte' }}
+      </button>
+
+      <h3>Commandes</h3>
+      @if (c.orders.length === 0) {
+        <p class="vide">Aucune commande.</p>
+      } @else {
+        <table class="mini">
+          <tbody>
+            @for (o of c.orders; track o.id) {
+              <tr>
+                <td>{{ o.reference }}</td>
+                <td><span class="statut" [class]="statutClasse(o.status)">{{ o.status_label }}</span></td>
+                <td class="r">{{ fcfa(o.total) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+  </div>
+}

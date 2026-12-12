@@ -1,0 +1,39 @@
+<div class="page-head"><h1>Paiements</h1></div>
+
+<div class="toolbar">
+  <select [(ngModel)]="statut" (ngModelChange)="filtrer()">
+    <option value="">Tous les statuts</option>
+    <option value="pending">En attente</option>
+    <option value="approved">Approuvé</option>
+    <option value="declined">Refusé</option>
+    <option value="canceled">Annulé</option>
+    <option value="refunded">Remboursé</option>
+  </select>
+</div>
+
+@if (page(); as p) {
+  @if (p.items.length === 0) {
+    <p class="empty">Aucun paiement.</p>
+  } @else {
+    <table>
+      <thead><tr><th>Commande</th><th>Client</th><th>Montant</th><th>Statut</th><th>Transaction</th><th>Date</th></tr></thead>
+      <tbody>
+        @for (pay of p.items; track pay.id) {
+          <tr>
+            <td>{{ pay.reference }}</td>
+            <td>{{ pay.client }}</td>
+            <td>{{ fcfa(pay.amount) }}</td>
+            <td><span class="paie" [class]="pay.status">{{ pay.status }}</span></td>
+            <td class="tx">{{ pay.transaction_id }}</td>
+            <td>{{ (pay.paid_at || pay.created_at) | date: 'dd/MM/yy HH:mm' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <div class="pagination">
+      <button type="button" [disabled]="p.pagination.current_page <= 1" (click)="goTo(p.pagination.current_page - 1)">Précédent</button>
+      <span>Page {{ p.pagination.current_page }} / {{ p.pagination.last_page }} · {{ p.pagination.total }}</span>
+      <button type="button" [disabled]="p.pagination.current_page >= p.pagination.last_page" (click)="goTo(p.pagination.current_page + 1)">Suivant</button>
+    </div>
+  }
+}
