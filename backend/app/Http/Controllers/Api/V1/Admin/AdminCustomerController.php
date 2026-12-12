@@ -79,12 +79,15 @@ class AdminCustomerController extends Controller
     {
         abort_if($customer->isAdmin(), 422, 'Impossible de bloquer un administrateur.');
 
-        $customer->update(['is_blocked' => ! $customer->is_blocked]);
+        // Affectation directe : is_blocked n'est pas dans $fillable (securite)
+        $customer->is_blocked = ! $customer->is_blocked;
+        $customer->save();
+
         AdminLogger::log($request->user(), $customer->is_blocked ? 'customer.blocked' : 'customer.unblocked', $customer);
 
         return ApiResponse::success(
             ['id' => $customer->id, 'is_blocked' => $customer->is_blocked],
-            $customer->is_blocked ? 'Compte bloqué.' : 'Compte débloqué.'
+            $customer->is_blocked ? 'Compte bloque.' : 'Compte debloque.'
         );
     }
 }
