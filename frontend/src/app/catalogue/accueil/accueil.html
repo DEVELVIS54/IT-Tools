@@ -42,6 +42,20 @@
   }
 </section>
 
+@if (forYou().length) {
+  <section class="bloc">
+    <div class="bloc-tete">
+      <h2>Pour vous</h2>
+      <a routerLink="/catalogue" class="voir-tout">Tout voir →</a>
+    </div>
+    <div class="grille">
+      @for (p of forYou(); track p.id) {
+        <app-carte-produit [produit]="p" (ajouter)="ajouterAuPanier($event)" />
+      }
+    </div>
+  </section>
+}
+
 <section class="reassurance">
   <div><strong>Livraison</strong><span>Partout à Ouagadougou</span></div>
   <div><strong>Paiement sécurisé</strong><span>Orange Money, Moov Money, carte</span></div>

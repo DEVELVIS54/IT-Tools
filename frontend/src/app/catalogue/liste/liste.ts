@@ -5,6 +5,7 @@ import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { CatalogService } from '../../core/services/catalog.service';
 import { CartService } from '../../core/services/cart.service';
+import { RecoService } from '../../core/services/reco.service';
 import { Brand, Category, Paginated, ProductListItem } from '../../core/models/catalog';
 import { CarteProduit } from '../../shared/carte-produit/carte-produit';
 
@@ -20,6 +21,7 @@ export class Liste implements OnInit {
   private readonly catalog = inject(CatalogService);
   private readonly route = inject(ActivatedRoute);
   private readonly cart = inject(CartService);
+  private readonly reco = inject(RecoService);
 
   protected readonly page = signal<Paginated<ProductListItem> | null>(null);
   protected readonly brands = signal<Brand[]>([]);
@@ -46,7 +48,13 @@ export class Liste implements OnInit {
       this.categorie.set(null);
       if (this.categorieSlug) {
         this.catalog.categories().subscribe({
-          next: (cats) => this.categorie.set(cats.find((c) => c.slug === this.categorieSlug) ?? null),
+          next: (cats) => {
+            const cat = cats.find((c) => c.slug === this.categorieSlug) ?? null;
+            this.categorie.set(cat);
+            if (cat) {
+              this.reco.track({ type: 'view_category', category_id: cat.id });
+            }
+          },
         });
       }
       this.currentPage = 1;

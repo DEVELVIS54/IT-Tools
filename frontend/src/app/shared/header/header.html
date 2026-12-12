@@ -6,10 +6,44 @@
     <span class="logo-text">IT Tools</span>
   </a>
 
-  <form class="recherche" (ngSubmit)="chercher()">
-    <input type="search" placeholder="Rechercher un produit…" [(ngModel)]="recherche" name="q" />
-    <button type="submit" aria-label="Rechercher">⌕</button>
-  </form>
+  <div class="recherche-zone">
+    <form class="recherche" (ngSubmit)="chercher()">
+      <input
+        type="search"
+        placeholder="Rechercher un produit…"
+        [(ngModel)]="recherche"
+        name="q"
+        autocomplete="off"
+        (ngModelChange)="onSaisie()"
+        (focus)="onSaisie()"
+        (blur)="fermerSuggestions()"
+      />
+      <button type="submit" aria-label="Rechercher">⌕</button>
+    </form>
+
+    @if (suggestionsOuvertes() && suggestions(); as sug) {
+      @if (sug.products.length || sug.categories.length) {
+        <div class="suggestions">
+          @if (sug.categories.length) {
+            <div class="groupe">
+              <span class="titre">Catégories</span>
+              @for (c of sug.categories; track c.slug) {
+                <a [routerLink]="['/categorie', c.slug]" (click)="suggestionsOuvertes.set(false)">{{ c.name }}</a>
+              }
+            </div>
+          }
+          @if (sug.products.length) {
+            <div class="groupe">
+              <span class="titre">Produits</span>
+              @for (p of sug.products; track p.slug) {
+                <a [routerLink]="['/produit', p.slug]" (click)="suggestionsOuvertes.set(false)">{{ p.name }}</a>
+              }
+            </div>
+          }
+        </div>
+      }
+    }
+  </div>
 
   <nav class="nav">
     <a routerLink="/catalogue" routerLinkActive="active">Catalogue</a>

@@ -101,4 +101,15 @@
       }
     </div>
   </div>
+
+  @if (related().length) {
+    <section class="related">
+      <h2>Souvent achetés ensemble</h2>
+      <div class="grille">
+        @for (r of related(); track r.id) {
+          <app-carte-produit [produit]="r" (ajouter)="ajouterRelated($event)" />
+        }
+      </div>
+    </section>
+  }
 }
