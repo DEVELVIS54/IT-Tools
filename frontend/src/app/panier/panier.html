@@ -17,7 +17,7 @@
           @for (item of c.items; track item.product_id) {
             <article class="ligne">
               <a [routerLink]="['/produit', item.slug]" class="vignette">
-                @if (item.image) { <img [src]="item.image" [alt]="item.name" /> } @else { <div class="ph"></div> }
+                @if (item.image) { <img [src]="item.image" [alt]="item.name" loading="lazy" decoding="async" /> } @else { <div class="ph"></div> }
               </a>
               <div class="infos">
                 <a [routerLink]="['/produit', item.slug]" class="nom">{{ item.name }}</a>

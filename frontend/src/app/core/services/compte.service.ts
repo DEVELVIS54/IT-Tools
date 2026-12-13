@@ -72,9 +72,21 @@ export class CompteService {
     address?: Partial<Address>;
     promo_code?: string;
   }): Observable<Order> {
-    const key = (crypto as Crypto & { randomUUID?: () => string }).randomUUID?.() ?? String(Date.now());
+    const key = uuidV4();
     return this.http
       .post<ApiResponse<Order>>(`${this.api}/orders`, payload, { headers: { 'Idempotency-Key': key } })
       .pipe(map((r) => r.data));
   }
+}
+
+/** UUID v4 (clé d'idempotence) : randomUUID si disponible, sinon généré avec getRandomValues. */
+function uuidV4(): string {
+  if (typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  const b = crypto.getRandomValues(new Uint8Array(16));
+  b[6] = (b[6] & 0x0f) | 0x40; // version 4
+  b[8] = (b[8] & 0x3f) | 0x80; // variante RFC 4122
+  const h = Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
 }

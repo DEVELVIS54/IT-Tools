@@ -27,10 +27,10 @@ class AdminOrderController extends Controller
         }
         if ($search = trim((string) $request->query('q', ''))) {
             $query->where(function (Builder $q) use ($search) {
-                $q->where('reference', 'like', "%{$search}%")
-                    ->orWhereHas('user', fn (Builder $u) => $u->where('first_name', 'like', "%{$search}%")
-                        ->orWhere('last_name', 'like', "%{$search}%")
-                        ->orWhere('email', 'like', "%{$search}%"));
+                $q->whereLike('reference', "%{$search}%")
+                    ->orWhereHas('user', fn (Builder $u) => $u->whereLike('first_name', "%{$search}%")
+                        ->orWhereLike('last_name', "%{$search}%")
+                        ->orWhereLike('email', "%{$search}%"));
             });
         }
         if ($from = $request->query('from')) {

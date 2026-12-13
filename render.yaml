@@ -1,0 +1,119 @@
+# =====================================================================
+#  IT Tools sur Render (offre gratuite) - Blueprint
+#  Render > New > Blueprint > choisir ce depot : le service est cree avec
+#  ces reglages. Les valeurs "sync: false" sont a saisir dans Render
+#  (secrets : elles ne sont jamais dans le depot).
+#  Pas de keep-alive : le service se met en veille apres 15 min sans visite.
+# =====================================================================
+services:
+  - type: web
+    name: it-tools
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./docker/render/Dockerfile
+    dockerContext: .
+    healthCheckPath: /up
+    autoDeploy: true
+    envVars:
+      # --- Application ---
+      - key: APP_NAME
+        value: IT Tools
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY            # base64:... (voir le guide)
+        sync: false
+      - key: APP_URL            # https://it-tools-xxxx.onrender.com
+        sync: false
+      - key: FRONTEND_URL       # meme valeur que APP_URL
+        sync: false
+      - key: APP_LOCALE
+        value: fr
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: LOG_LEVEL
+        value: warning
+
+      # --- Base PostgreSQL (Neon) : chaine de connexion complete ---
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_URL             # postgresql://...neon.tech/neondb?sslmode=require
+        sync: false
+
+      # --- MongoDB Atlas (historique de navigation) ---
+      - key: MONGODB_URI        # mongodb+srv://...
+        sync: false
+      - key: MONGODB_DATABASE
+        value: it_tools
+
+      # --- Session / authentification (meme domaine pour le site et l'API) ---
+      - key: SESSION_DRIVER
+        value: database
+      - key: SESSION_SECURE_COOKIE
+        value: "true"
+      - key: SANCTUM_STATEFUL_DOMAINS   # domaine SANS https:// (it-tools-xxxx.onrender.com)
+        sync: false
+      - key: CACHE_STORE
+        value: database
+
+      # --- Pas de processus de fond sur Render gratuit ---
+      - key: QUEUE_CONNECTION
+        value: sync
+      - key: SCHEDULE_ON_REQUEST
+        value: "true"
+
+      # --- E-mails : API Brevo (le SMTP est bloque sur Render gratuit) ---
+      - key: MAIL_MAILER
+        value: brevo
+      - key: BREVO_API_KEY      # cle API v3 xkeysib-... (pas la cle SMTP)
+        sync: false
+      - key: MAIL_FROM_ADDRESS  # expediteur verifie dans Brevo
+        sync: false
+      - key: MAIL_FROM_NAME
+        value: IT Tools
+
+      # --- Temps reel : Pusher ---
+      - key: BROADCAST_CONNECTION
+        value: pusher
+      - key: PUSHER_APP_ID
+        sync: false
+      - key: PUSHER_APP_KEY     # aussi utilisee au build pour Angular
+        sync: false
+      - key: PUSHER_APP_SECRET
+        sync: false
+      - key: PUSHER_APP_CLUSTER # ex. eu
+        sync: false
+
+      # --- Photos produits : stockage compatible S3 (Backblaze B2, R2...) ---
+      - key: IMAGE_DISK
+        value: s3
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: AWS_DEFAULT_REGION # ex. eu-central-003
+        sync: false
+      - key: AWS_BUCKET
+        sync: false
+      - key: AWS_ENDPOINT       # ex. https://s3.eu-central-003.backblazeb2.com
+        sync: false
+      - key: AWS_URL            # URL publique du bucket (voir le guide)
+        sync: false
+
+      # --- Paiement (FedaPay sandbox). Sans cle : paiement simule (demo) ---
+      - key: FEDAPAY_ENVIRONMENT
+        value: sandbox
+      - key: FEDAPAY_PUBLIC_KEY
+        sync: false
+      - key: FEDAPAY_SECRET_KEY
+        sync: false
+      - key: FEDAPAY_WEBHOOK_SECRET
+        sync: false
+
+      # --- Compte admin cree au premier demarrage ---
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false

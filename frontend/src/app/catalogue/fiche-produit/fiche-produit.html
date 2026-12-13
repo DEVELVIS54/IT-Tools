@@ -19,7 +19,7 @@
     <div class="galerie">
       <div class="principale">
         @if (p.images.length) {
-          <img [src]="p.images[imageActive()].url_large" [alt]="p.images[imageActive()].alt || p.name" />
+          <img [src]="p.images[imageActive()].url_large" [alt]="p.images[imageActive()].alt || p.name" fetchpriority="high" />
         } @else {
           <div class="sans-image">IT Tools</div>
         }
@@ -28,7 +28,7 @@
         <div class="miniatures">
           @for (img of p.images; track img.id; let i = $index) {
             <button type="button" [class.active]="i === imageActive()" (click)="imageActive.set(i)">
-              <img [src]="img.url_small" [alt]="img.alt || p.name" />
+              <img [src]="img.url_small" [alt]="img.alt || p.name" loading="lazy" decoding="async" />
             </button>
           }
         </div>

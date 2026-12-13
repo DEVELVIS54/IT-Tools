@@ -14,7 +14,10 @@ import { CartService } from './core/services/cart.service';
     <app-header />
     <router-outlet />
     @if (!auth.isAdmin()) {
-      <app-chat-widget />
+      <!-- Widget de chat chargé quand le navigateur est inactif : hors bundle initial -->
+      @defer (on idle) {
+        <app-chat-widget />
+      }
     }
   `,
 })

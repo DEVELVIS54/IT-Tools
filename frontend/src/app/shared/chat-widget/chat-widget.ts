@@ -27,7 +27,7 @@ export class ChatWidget implements OnInit, OnDestroy {
   private detache?: () => void;
 
   ngOnInit(): void {
-    this.settings.load();
+    this.settings.load(); // sans effet si déjà chargés par App
   }
 
   ngOnDestroy(): void {
@@ -53,17 +53,17 @@ export class ChatWidget implements OnInit, OnDestroy {
   }
 
   private ecouter(conversationId: number): void {
-    try {
-      this.detache = this.echo.listenToConversation(conversationId, (payload) => {
+    this.detache = this.echo.listenToConversation(
+      conversationId,
+      (payload) => {
         const m = payload as ChatMessage;
         // N'ajoute que les messages des autres (les miens sont déjà affichés)
         if (m.sender_id !== this.auth.user()?.id) {
           this.messages.update((list) => [...list, m]);
         }
-      });
-    } catch {
-      this.indisponible.set(true);
-    }
+      },
+      () => this.indisponible.set(true),
+    );
   }
 
   envoyer(): void {

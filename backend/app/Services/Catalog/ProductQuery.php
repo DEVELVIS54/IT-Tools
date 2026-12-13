@@ -46,9 +46,9 @@ class ProductQuery
         // Recherche plein texte simple (nom, description courte, SKU)
         if ($search = trim((string) $request->query('q', ''))) {
             $query->where(function (Builder $q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('short_description', 'like', "%{$search}%")
-                    ->orWhere('sku', 'like', "%{$search}%");
+                $q->whereLike('name', "%{$search}%")
+                    ->orWhereLike('short_description', "%{$search}%")
+                    ->orWhereLike('sku', "%{$search}%");
             });
         }
 

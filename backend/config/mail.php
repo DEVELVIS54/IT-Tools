@@ -53,6 +53,13 @@ return [
             'transport' => 'ses',
         ],
 
+        // Brevo par API HTTP (Render gratuit bloque le SMTP sortant).
+        // Cle API v3 "xkeysib-..." (et non la cle SMTP).
+        'brevo' => [
+            'transport' => 'brevo',
+            'key' => env('BREVO_API_KEY'),
+        ],
+
         'postmark' => [
             'transport' => 'postmark',
             // 'message_stream_id' => env('POSTMARK_MESSAGE_STREAM_ID'),

@@ -15,7 +15,7 @@
       </button>
     }
     @if (produit().image) {
-      <img [src]="produit().image!.url_small" [alt]="produit().image!.alt || produit().name" loading="lazy" />
+      <img [src]="produit().image!.url_small" [alt]="produit().image!.alt || produit().name" loading="lazy" decoding="async" />
     } @else {
       <div class="sans-image">IT Tools</div>
     }

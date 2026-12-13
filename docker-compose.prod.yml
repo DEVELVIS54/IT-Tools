@@ -35,6 +35,7 @@ services:
       DOMAIN: ${DOMAIN:-localhost}
     volumes:
       - ./docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - app_storage:/srv/storage:ro
       - caddy_data:/data
       - caddy_config:/config
     depends_on:

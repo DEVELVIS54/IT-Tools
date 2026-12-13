@@ -13,7 +13,10 @@
         "laravel/reverb": "^1.0",
         "laravel/sanctum": "^4.0",
         "laravel/tinker": "^3.0",
-        "mongodb/laravel-mongodb": "^5.13"
+        "league/flysystem-aws-s3-v3": "^3.35",
+        "mongodb/laravel-mongodb": "^5.13",
+        "symfony/brevo-mailer": "^8.2",
+        "symfony/http-client": "^8.2"
     },
     "require-dev": {
         "barryvdh/laravel-debugbar": "^4.4",

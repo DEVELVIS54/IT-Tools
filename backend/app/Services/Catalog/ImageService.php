@@ -20,14 +20,16 @@ class ImageService
     /** @var array<string, int> */
     private const SIZES = ['small' => 400, 'medium' => 800, 'large' => 1600];
 
-    private const DISK = 'public';
-
     private readonly ImageManager $manager;
+
+    /** Disque de stockage : "public" en local, "s3" (Backblaze B2, R2...) en production. */
+    private readonly string $disk;
 
     public function __construct()
     {
         // Moteur GD (installe dans l'image Docker) ; pas de dependance au conteneur
         $this->manager = new ImageManager(new Driver);
+        $this->disk = (string) config('filesystems.images_disk', 'public');
     }
 
     public function addToProduct(Product $product, UploadedFile $file, ?string $alt = null): ProductImage
@@ -40,7 +42,7 @@ class ImageService
             $image->cover($size, $size);
 
             $path = "{$base}-{$size}.webp";
-            Storage::disk(self::DISK)->put($path, (string) $image->toWebp(82));
+            Storage::disk($this->disk)->put($path, (string) $image->toWebp(82), 'public');
             $urls[$name] = $this->publicUrl($path);
         }
 
@@ -59,8 +61,8 @@ class ImageService
     {
         foreach ([$image->url_small, $image->url_medium, $image->url_large] as $url) {
             $path = $this->pathFromUrl($url);
-            if ($path !== null && Storage::disk(self::DISK)->exists($path)) {
-                Storage::disk(self::DISK)->delete($path);
+            if ($path !== null && Storage::disk($this->disk)->exists($path)) {
+                Storage::disk($this->disk)->delete($path);
             }
         }
         $image->delete();
@@ -68,7 +70,10 @@ class ImageService
 
     private function publicUrl(string $path): string
     {
-        return rtrim((string) config('app.url'), '/').Storage::disk(self::DISK)->url($path);
+        $url = Storage::disk($this->disk)->url($path);
+
+        // Disque local : URL relative (/storage/...) a completer avec l'adresse du site
+        return str_starts_with($url, 'http') ? $url : rtrim((string) config('app.url'), '/').$url;
     }
 
     private function pathFromUrl(?string $url): ?string
@@ -76,9 +81,16 @@ class ImageService
         if (! $url) {
             return null;
         }
-        $marker = '/storage/';
-        $pos = strpos($url, $marker);
 
-        return $pos === false ? null : substr($url, $pos + strlen($marker));
+        // L'URL commence par la racine publique du disque : on la retire pour retrouver le chemin
+        $root = rtrim($this->publicUrl(''), '/').'/';
+        if (str_starts_with($url, $root)) {
+            return substr($url, strlen($root));
+        }
+
+        // Anciennes URL du disque local
+        $pos = strpos($url, '/storage/');
+
+        return $pos === false ? null : substr($url, $pos + strlen('/storage/'));
     }
 }

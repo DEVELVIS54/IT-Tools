@@ -47,16 +47,13 @@ export class Messagerie implements OnInit, OnDestroy {
   }
 
   private ecouter(id: number): void {
-    try {
-      this.detache = this.echo.listenToConversation(id, (payload) => {
-        const m = payload as ChatMessage;
-        if (m.is_admin === false) {
-          this.messages.update((list) => [...list, m]);
-        }
-      });
-    } catch {
-      /* temps réel indisponible, non bloquant */
-    }
+    // Temps réel indisponible : non bloquant (pas de callback d'erreur)
+    this.detache = this.echo.listenToConversation(id, (payload) => {
+      const m = payload as ChatMessage;
+      if (m.is_admin === false) {
+        this.messages.update((list) => [...list, m]);
+      }
+    });
   }
 
   envoyer(): void {

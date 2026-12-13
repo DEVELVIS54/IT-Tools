@@ -10,12 +10,24 @@ export class SettingsService {
   private readonly http = inject(HttpClient);
   private readonly settingsSig = signal<ShopSettings | null>(null);
 
+  private enCours = false;
+
   readonly settings = this.settingsSig.asReadonly();
 
-  load(): void {
+  /** Charge les paramètres une seule fois (appels suivants ignorés). */
+  load(force = false): void {
+    if (this.enCours || (this.settingsSig() && !force)) {
+      return;
+    }
+    this.enCours = true;
     this.http.get<ApiResponse<ShopSettings>>(`${environment.apiUrl}/settings`).subscribe({
-      next: (res) => this.settingsSig.set(res.data),
-      error: () => {},
+      next: (res) => {
+        this.settingsSig.set(res.data);
+        this.enCours = false;
+      },
+      error: () => {
+        this.enCours = false;
+      },
     });
   }
 

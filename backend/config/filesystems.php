@@ -16,6 +16,13 @@ return [
     'default' => env('FILESYSTEM_DISK', 'local'),
 
     /*
+    | Disque des photos produits : "public" (disque local) en developpement,
+    | "s3" en production (Backblaze B2, Cloudflare R2... compatibles S3),
+    | car le disque d'un service Render gratuit est efface a chaque redemarrage.
+    */
+    'images_disk' => env('IMAGE_DISK', 'public'),
+
+    /*
     |--------------------------------------------------------------------------
     | Filesystem Disks
     |--------------------------------------------------------------------------

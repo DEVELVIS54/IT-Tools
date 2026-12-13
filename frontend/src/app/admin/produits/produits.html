@@ -48,7 +48,7 @@
           <tr>
             <td>
               @if (item.image) {
-                <img class="thumb" [src]="item.image.url_small" [alt]="item.image.alt || item.name" />
+                <img class="thumb" [src]="item.image.url_small" [alt]="item.image.alt || item.name" loading="lazy" decoding="async" />
               } @else {
                 <div class="thumb"></div>
               }

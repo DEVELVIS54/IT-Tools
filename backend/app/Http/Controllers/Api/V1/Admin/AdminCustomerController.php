@@ -21,9 +21,9 @@ class AdminCustomerController extends Controller
         $query = User::query()->where('role', UserRole::Client->value);
 
         if ($search = trim((string) $request->query('q', ''))) {
-            $query->where(fn (Builder $q) => $q->where('first_name', 'like', "%{$search}%")
-                ->orWhere('last_name', 'like', "%{$search}%")
-                ->orWhere('email', 'like', "%{$search}%"));
+            $query->where(fn (Builder $q) => $q->whereLike('first_name', "%{$search}%")
+                ->orWhereLike('last_name', "%{$search}%")
+                ->orWhereLike('email', "%{$search}%"));
         }
         if ($request->query('blocked') === '1') {
             $query->where('is_blocked', true);

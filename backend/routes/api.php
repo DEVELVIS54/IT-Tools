@@ -16,10 +16,12 @@ use App\Http\Controllers\Api\V1\Auth\VerifyEmailController;
 use App\Http\Controllers\Api\V1\BrandController;
 use App\Http\Controllers\Api\V1\CartController;
 use App\Http\Controllers\Api\V1\CategoryController;
+use App\Http\Controllers\Api\V1\EventController;
 use App\Http\Controllers\Api\V1\ChatController;
 use App\Http\Controllers\Api\V1\FavoriteController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\ProductController;
+use App\Http\Controllers\Api\V1\RecommendationController;
 use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\SettingsController;
@@ -79,6 +81,10 @@ Route::prefix('v1')->group(function () {
     Route::get('/brands', [BrandController::class, 'index']);
     Route::get('/products', [ProductController::class, 'index']);
     Route::get('/products/{slug}', [ProductController::class, 'show']);
+    Route::get('/products/{slug}/related', [RecommendationController::class, 'related']);
+    Route::get('/recommendations', [RecommendationController::class, 'forYou']);
+    Route::get('/search/suggestions', [RecommendationController::class, 'suggestions']);
+    Route::post('/events', [EventController::class, 'track'])->middleware('throttle:120,1');
 
     /* ---------- Panier (J5, client connecté OU invité via cookie) ---------- */
     Route::prefix('cart')->group(function () {

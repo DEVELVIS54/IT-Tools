@@ -1,0 +1,16 @@
+# Jamais dans une image : secrets et fichiers locaux
+**/.env
+**/.env.production
+**/.env.*.local
+.git
+**/node_modules
+backend/vendor
+backend/storage/logs/*
+backend/storage/framework/cache/*
+backend/storage/framework/sessions/*
+backend/storage/framework/views/*
+backend/bootstrap/cache/*.php
+frontend/dist
+frontend/.angular
+*.ps1
+backend/public/storage

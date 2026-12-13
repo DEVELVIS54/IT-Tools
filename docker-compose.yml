@@ -5,19 +5,29 @@ x-php: &php
   working_dir: /var/www/html
   volumes:
     - ./backend:/var/www/html
+    # vendor/ dans un volume Docker (systeme de fichiers Linux) : lire des milliers
+    # de fichiers PHP a travers le partage Windows prenait ~12 s par requete.
+    - backend_vendor:/var/www/html/vendor
 
 services:
   backend:
     <<: *php
     build:
       context: ./docker/php
-    command: php artisan serve --host=0.0.0.0 --port=8000
+    # Installe/met a jour vendor/ dans le volume, puis sert l'API
+    command: sh -c "composer install --no-interaction --no-progress && php artisan serve --host=0.0.0.0 --port=8000"
     environment:
       PHP_CLI_SERVER_WORKERS: 4
+    healthcheck:
+      test: ["CMD", "test", "-f", "vendor/autoload.php"]
+      interval: 5s
+      timeout: 3s
+      retries: 60
+      start_period: 10s
     ports:
       - "8000:8000"
     depends_on:
-      mysql:
+      postgres:
         condition: service_healthy
       mongodb:
         condition: service_healthy
@@ -31,21 +41,24 @@ services:
     ports:
       - "8081:8080"
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
 
   queue:
     <<: *php
     pull_policy: never
     command: php artisan queue:work --tries=3 --backoff=5
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
 
   scheduler:
     <<: *php
     pull_policy: never
     command: php artisan schedule:work
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
 
   frontend:
     image: node:24-bookworm-slim
@@ -60,21 +73,24 @@ services:
     ports:
       - "4200:4200"
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
 
-  mysql:
-    image: mysql:8.4
+  # PostgreSQL, comme Neon en production (meme moteur, memes comportements)
+  postgres:
+    image: postgres:17-alpine
     environment:
-      MYSQL_DATABASE: it_tools
-      MYSQL_USER: it_tools
-      MYSQL_PASSWORD: it_tools_secret
-      MYSQL_ROOT_PASSWORD: root_secret
+      POSTGRES_DB: it_tools
+      POSTGRES_USER: it_tools
+      POSTGRES_PASSWORD: it_tools_secret
     ports:
-      - "3307:3306"
+      - "5433:5432"
     volumes:
-      - mysql_data:/var/lib/mysql
+      - postgres_data:/var/lib/postgresql/data
+      # Cree aussi la base de test it_tools_test au premier demarrage
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot_secret"]
+      test: ["CMD", "pg_isready", "-U", "it_tools", "-d", "it_tools"]
       interval: 5s
       timeout: 5s
       retries: 30
@@ -98,6 +114,7 @@ services:
       - "1025:1025"
 
 volumes:
-  mysql_data:
+  backend_vendor:
+  postgres_data:
   mongo_data:
   frontend_node_modules:

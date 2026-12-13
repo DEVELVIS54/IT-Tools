@@ -16,6 +16,12 @@ return [
     'name' => env('APP_NAME', 'Laravel'),
 
     /*
+    | Lance les taches planifiees pendant les requetes (hebergement sans
+    | processus de fond, ex. Render gratuit). Voir RunScheduleOnRequest.
+    */
+    'schedule_on_request' => (bool) env('SCHEDULE_ON_REQUEST', false),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Environment
     |--------------------------------------------------------------------------
