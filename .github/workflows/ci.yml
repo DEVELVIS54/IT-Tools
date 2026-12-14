@@ -1,0 +1,106 @@
+# =====================================================================
+#  CI IT Tools : tests backend (PostgreSQL + MongoDB) et frontend.
+#  Render ne deploie (autoDeployTrigger: checksPass) que si ces deux
+#  jobs reussissent sur le commit de la branche main.
+# =====================================================================
+name: CI
+
+on:
+  push:
+    branches: [main, develop, "feature/**"]
+  pull_request:
+  workflow_dispatch:
+
+# Un nouveau push annule le passage precedent encore en cours sur la meme branche
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (Laravel)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: backend
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: it_tools_test
+          POSTGRES_USER: it_tools
+          POSTGRES_PASSWORD: it_tools_secret
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U it_tools -d it_tools_test"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      mongodb:
+        image: mongo:8.0
+        ports: ["27017:27017"]
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand(\"ping\")'"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+
+    # Les variables d'environnement passent avant .env (phpunit.xml force la base it_tools_test)
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_USERNAME: it_tools
+      DB_PASSWORD: it_tools_secret
+      MONGODB_URI: mongodb://127.0.0.1:27017
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: pdo_pgsql, mongodb, gd, intl, zip, bcmath, exif
+          coverage: none
+
+      - name: Cache Composer
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache/files
+          key: composer-${{ hashFiles('backend/composer.lock') }}
+          restore-keys: composer-
+
+      - name: Dependances
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Configuration
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Tests
+        run: php artisan test
+
+  frontend:
+    name: Frontend (Angular)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Dependances
+        run: npm ci
+
+      - name: Tests
+        run: npx ng test --watch=false
+
+      # Meme build que sur Render (cles Pusher factices : on verifie seulement que ca compile)
+      - name: Build (configuration Render)
+        run: npx ng build --configuration render

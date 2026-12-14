@@ -4,6 +4,8 @@
 #  ces reglages. Les valeurs "sync: false" sont a saisir dans Render
 #  (secrets : elles ne sont jamais dans le depot).
 #  Pas de keep-alive : le service se met en veille apres 15 min sans visite.
+#  Deploiement continu : chaque push sur main est deploye, mais SEULEMENT
+#  si la CI GitHub Actions (.github/workflows/ci.yml) a reussi.
 # =====================================================================
 services:
   - type: web
@@ -14,7 +16,8 @@ services:
     dockerfilePath: ./docker/render/Dockerfile
     dockerContext: .
     healthCheckPath: /up
-    autoDeploy: true
+    branch: main
+    autoDeployTrigger: checksPass
     envVars:
       # --- Application ---
       - key: APP_NAME

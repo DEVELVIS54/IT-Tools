@@ -16,6 +16,32 @@ Tout est gratuit, sans date d'expiration et **sans carte bancaire**.
 > gratuites (750 h/mois) sont partagées avec EASY CV et Immo-gestion, qui ont
 > déjà leur keep-alive. Un keep-alive de plus suspendrait **tous** les sites.
 
+## CI/CD : comment une modification arrive en ligne
+
+```
+feature/xxx ──merge──> develop ──merge──> main ──push──> GitHub
+                                                          │
+                                  GitHub Actions (CI) : tests backend + frontend
+                                                          │
+                                        tout est vert ? ──┴── oui ──> Render déploie
+                                                                └─ non ──> rien ne change en ligne
+```
+
+- **CI** (`.github/workflows/ci.yml`) : à chaque push sur `main`, `develop` ou
+  `feature/**`, et à chaque pull request : les 93 tests Laravel (sur PostgreSQL et
+  MongoDB) et les tests Angular, puis le build Angular en configuration Render.
+  Résultats : onglet **Actions** du dépôt GitHub.
+- **CD** (`render.yaml` : `branch: main` + `autoDeployTrigger: checksPass`) :
+  Render ne déploie un commit de `main` **que si la CI a réussi**.
+- **Mettre en ligne** = fusionner `develop` dans `main` puis pousser :
+
+```powershell
+git switch main
+git merge develop
+git push origin main
+git switch develop
+```
+
 Ce qui change par rapport à Docker en local (déjà géré dans le code) :
 
 - `QUEUE_CONNECTION=sync` : les e-mails partent pendant la requête (pas de worker).
@@ -75,7 +101,8 @@ Valeurs pour Render :
 
 ## Étape 6 — Créer le service Render
 
-1. Pousse le dépôt sur GitHub (branche par défaut).
+1. Pousse `main` **et** `develop` sur GitHub (voir « CI/CD » plus haut) et vérifie
+   dans l'onglet **Actions** que la CI est au vert sur `main`.
 2. [dashboard.render.com](https://dashboard.render.com) → **New** → **Blueprint** →
    choisis le dépôt. Render lit `render.yaml` et crée le service `it-tools`.
 3. Render demande les variables marquées « à saisir ». Avant de les avoir toutes,
