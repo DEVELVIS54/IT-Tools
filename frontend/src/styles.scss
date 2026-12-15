@@ -81,3 +81,13 @@ button {
     background: var(--itt-green-soft);
   }
 }
+
+/* Mise en page générale : contenu au moins à hauteur d'écran, jamais de défilement horizontal */
+main {
+  display: block;
+  min-height: 60vh;
+}
+
+body {
+  overflow-x: hidden;
+}

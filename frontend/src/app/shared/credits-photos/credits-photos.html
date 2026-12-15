@@ -1,0 +1,24 @@
+<section class="page">
+  <h1>Crédits photos</h1>
+  <p class="intro">
+    Les photos des produits proviennent de <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a>
+    et sont utilisées selon leurs licences libres (CC0, domaine public, Creative Commons BY et BY-SA).
+    Elles illustrent des produits de démonstration fictifs.
+  </p>
+  <ul class="liste">
+    @for (c of credits; track c.produit) {
+      <li>
+        <img [src]="c.miniature" [alt]="c.produit" loading="lazy" decoding="async" />
+        <div>
+          <strong>{{ c.produit }}</strong>
+          <span>Auteur : {{ c.auteur }}</span>
+          <span>
+            Licence :
+            @if (c.licenceUrl) { <a [href]="c.licenceUrl" target="_blank" rel="noopener">{{ c.licence }}</a> } @else { {{ c.licence }} }
+            · <a [href]="c.source" target="_blank" rel="noopener">Source</a>
+          </span>
+        </div>
+      </li>
+    }
+  </ul>
+</section>

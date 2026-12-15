@@ -1,67 +1,170 @@
-<div class="annonce">Livraison rapide · Paiement sécurisé · Support 7j/7</div>
+<div class="annonce">Livraison rapide à Ouagadougou<span class="annonce-plus"> · Paiement Orange Money, Moov Money et carte</span> · Support 7j/7</div>
 
-<header class="header">
-  <a routerLink="/" class="logo">
-    <span class="logo-mark">IT</span>
-    <span class="logo-text">IT Tools</span>
-  </a>
+<header class="header" (keydown.escape)="fermerTout()">
+  <div class="ligne-principale">
+    <button type="button" class="burger" (click)="menuOuvert.set(true)" aria-label="Ouvrir le menu">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" /></svg>
+    </button>
 
-  <div class="recherche-zone">
-    <form class="recherche" (ngSubmit)="chercher()">
-      <input
-        type="search"
-        placeholder="Rechercher un produit…"
-        [(ngModel)]="recherche"
-        name="q"
-        autocomplete="off"
-        (ngModelChange)="onSaisie()"
-        (focus)="onSaisie()"
-        (blur)="fermerSuggestions()"
-      />
-      <button type="submit" aria-label="Rechercher">⌕</button>
-    </form>
+    <a routerLink="/" class="logo" (click)="fermerTout()">
+      <span class="logo-mark">IT</span>
+      <span class="logo-text">IT Tools</span>
+    </a>
 
-    @if (suggestionsOuvertes() && suggestions(); as sug) {
-      @if (sug.products.length || sug.categories.length) {
-        <div class="suggestions">
-          @if (sug.categories.length) {
-            <div class="groupe">
-              <span class="titre">Catégories</span>
-              @for (c of sug.categories; track c.slug) {
-                <a [routerLink]="['/categorie', c.slug]" (click)="suggestionsOuvertes.set(false)">{{ c.name }}</a>
-              }
-            </div>
-          }
-          @if (sug.products.length) {
-            <div class="groupe">
-              <span class="titre">Produits</span>
-              @for (p of sug.products; track p.slug) {
-                <a [routerLink]="['/produit', p.slug]" (click)="suggestionsOuvertes.set(false)">{{ p.name }}</a>
-              }
-            </div>
-          }
-        </div>
+    <div class="recherche-zone">
+      <form class="recherche" (ngSubmit)="chercher()" role="search">
+        <input
+          type="search"
+          placeholder="Rechercher un ordinateur, un écran, un SSD…"
+          aria-label="Rechercher un produit"
+          [(ngModel)]="recherche"
+          name="q"
+          autocomplete="off"
+          (ngModelChange)="onSaisie()"
+          (focus)="onSaisie()"
+          (blur)="fermerSuggestions()"
+        />
+        <button type="submit" aria-label="Rechercher">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+        </button>
+      </form>
+
+      @if (suggestionsOuvertes() && suggestions(); as sug) {
+        @if (sug.products.length || sug.categories.length) {
+          <div class="suggestions">
+            @if (sug.categories.length) {
+              <div class="groupe">
+                <span class="titre">Catégories</span>
+                @for (c of sug.categories; track c.slug) {
+                  <a [routerLink]="['/categorie', c.slug]" (click)="suggestionsOuvertes.set(false)">{{ c.name }}</a>
+                }
+              </div>
+            }
+            @if (sug.products.length) {
+              <div class="groupe">
+                <span class="titre">Produits</span>
+                @for (p of sug.products; track p.slug) {
+                  <a [routerLink]="['/produit', p.slug]" (click)="suggestionsOuvertes.set(false)">{{ p.name }}</a>
+                }
+              </div>
+            }
+          </div>
+        }
       }
-    }
+    </div>
+
+    <nav class="actions" aria-label="Mon espace">
+      <div class="compte" (mouseleave)="compteOuvert.set(false)">
+        @if (auth.user(); as user) {
+          <button type="button" class="action" (click)="compteOuvert.set(!compteOuvert())" [attr.aria-expanded]="compteOuvert()">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 4-6 8-6s8 2 8 6" /></svg>
+            <span class="action-texte"><small>Bonjour</small>{{ user.first_name }}</span>
+          </button>
+          @if (compteOuvert()) {
+            <div class="menu-compte">
+              <a routerLink="/mon-compte" (click)="fermerTout()">Mon compte</a>
+              <a routerLink="/favoris" (click)="fermerTout()">Mes favoris</a>
+              @if (user.is_admin) {
+                <a routerLink="/admin" (click)="fermerTout()">Administration</a>
+              }
+              <button type="button" (click)="logout()">Déconnexion</button>
+            </div>
+          }
+        } @else {
+          <a routerLink="/connexion" class="action" (click)="fermerTout()">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 4-6 8-6s8 2 8 6" /></svg>
+            <span class="action-texte"><small>Bienvenue</small>Se connecter</span>
+          </a>
+        }
+      </div>
+
+      @if (auth.user()) {
+        <a routerLink="/favoris" class="action favoris" aria-label="Favoris" (click)="fermerTout()">
+          <span class="icone">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" /></svg>
+            @if (favoris.count() > 0) { <span class="pastille">{{ favoris.count() }}</span> }
+          </span>
+          <span class="action-texte">Favoris</span>
+        </a>
+      }
+
+      <a routerLink="/panier" class="action" aria-label="Panier" (click)="fermerTout()">
+        <span class="icone">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6" /><circle cx="10" cy="20" r="1.3" /><circle cx="17" cy="20" r="1.3" /></svg>
+          @if (cart.count() > 0) { <span class="pastille">{{ cart.count() }}</span> }
+        </span>
+        <span class="action-texte">Panier</span>
+      </a>
+    </nav>
   </div>
 
-  <nav class="nav">
-    <a routerLink="/catalogue" routerLinkActive="active">Catalogue</a>
-    <a routerLink="/panier" routerLinkActive="active" class="panier-lien" aria-label="Panier">
-      🛒 @if (cart.count() > 0) { <span class="pastille">{{ cart.count() }}</span> }
-    </a>
-    @if (auth.user(); as user) {
-      @if (user.is_admin) {
-        <a routerLink="/admin" routerLinkActive="active">Admin</a>
+  <nav class="barre-nav" aria-label="Navigation principale">
+    <div class="categories-menu" (mouseleave)="categoriesOuvertes.set(false)">
+      <button
+        type="button"
+        class="toutes-categories"
+        (click)="categoriesOuvertes.set(!categoriesOuvertes())"
+        [attr.aria-expanded]="categoriesOuvertes()"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" /></svg>
+        Toutes les catégories
+      </button>
+      @if (categoriesOuvertes()) {
+        <div class="liste-categories">
+          @for (c of categories(); track c.id) {
+            <a [routerLink]="['/categorie', c.slug]" (click)="fermerTout()">
+              <span>{{ c.name }}</span>
+              @if (c.products_count) { <small>{{ c.products_count }}</small> }
+            </a>
+          }
+          <a routerLink="/catalogue" class="tout-voir" (click)="fermerTout()">Tout le catalogue →</a>
+        </div>
       }
-      <a routerLink="/favoris" routerLinkActive="active" class="favoris-lien">
-        ♥ @if (favoris.count() > 0) { <span class="pastille">{{ favoris.count() }}</span> }
-      </a>
-      <a routerLink="/mon-compte" routerLinkActive="active">{{ user.first_name }}</a>
-      <button type="button" class="link" (click)="logout()">Déconnexion</button>
-    } @else {
-      <a routerLink="/connexion" routerLinkActive="active">Connexion</a>
-      <a routerLink="/inscription" class="btn btn-primary btn-sm">Créer un compte</a>
-    }
+    </div>
+
+    <div class="liens-rapides">
+      <a routerLink="/catalogue" [queryParams]="{ sort: 'populaire' }" (click)="fermerTout()">Meilleures ventes</a>
+      <a routerLink="/catalogue" [queryParams]="{ sort: 'recent' }" (click)="fermerTout()">Nouveautés</a>
+      @for (c of categories().slice(0, 4); track c.id) {
+        <a [routerLink]="['/categorie', c.slug]" routerLinkActive="active" (click)="fermerTout()">{{ c.name }}</a>
+      }
+    </div>
   </nav>
 </header>
+
+<!-- Panneau latéral (mobile) -->
+@if (menuOuvert()) {
+  <div class="voile" (click)="menuOuvert.set(false)" aria-hidden="true"></div>
+  <aside class="panneau" aria-label="Menu" (keydown.escape)="menuOuvert.set(false)">
+    <div class="panneau-tete">
+      <span class="logo"><span class="logo-mark">IT</span> IT Tools</span>
+      <button type="button" class="fermer" (click)="menuOuvert.set(false)" aria-label="Fermer le menu">✕</button>
+    </div>
+
+    @if (auth.user(); as user) {
+      <p class="panneau-bonjour">Bonjour {{ user.first_name }}</p>
+    } @else {
+      <div class="panneau-auth">
+        <a routerLink="/connexion" class="btn btn-outline" (click)="fermerTout()">Se connecter</a>
+        <a routerLink="/inscription" class="btn btn-primary" (click)="fermerTout()">Créer un compte</a>
+      </div>
+    }
+
+    <span class="panneau-titre">Catégories</span>
+    @for (c of categories(); track c.id) {
+      <a [routerLink]="['/categorie', c.slug]" (click)="fermerTout()">{{ c.name }}</a>
+    }
+    <a routerLink="/catalogue" (click)="fermerTout()">Tout le catalogue</a>
+
+    <span class="panneau-titre">Mon espace</span>
+    <a routerLink="/panier" (click)="fermerTout()">Panier @if (cart.count() > 0) { ({{ cart.count() }}) }</a>
+    @if (auth.user(); as user) {
+      <a routerLink="/favoris" (click)="fermerTout()">Favoris</a>
+      <a routerLink="/mon-compte" (click)="fermerTout()">Mon compte</a>
+      @if (user.is_admin) {
+        <a routerLink="/admin" (click)="fermerTout()">Administration</a>
+      }
+      <button type="button" class="panneau-deconnexion" (click)="logout()">Déconnexion</button>
+    }
+  </aside>
+}

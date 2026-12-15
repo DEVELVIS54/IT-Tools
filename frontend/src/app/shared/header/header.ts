@@ -7,6 +7,8 @@ import { AuthService } from '../../core/services/auth.service';
 import { FavorisService } from '../../core/services/favoris.service';
 import { CartService } from '../../core/services/cart.service';
 import { RecoService, SearchSuggestions } from '../../core/services/reco.service';
+import { CatalogService } from '../../core/services/catalog.service';
+import { Category } from '../../core/models/catalog';
 
 @Component({
   selector: 'app-header',
@@ -20,14 +22,19 @@ export class Header {
   protected readonly cart = inject(CartService);
   private readonly reco = inject(RecoService);
   private readonly router = inject(Router);
+  private readonly catalog = inject(CatalogService);
 
   protected recherche = '';
   protected readonly menuOuvert = signal(false);
+  protected readonly compteOuvert = signal(false);
+  protected readonly categoriesOuvertes = signal(false);
+  protected readonly categories = signal<Category[]>([]);
   protected readonly suggestions = signal<SearchSuggestions | null>(null);
   protected readonly suggestionsOuvertes = signal(false);
   private readonly saisie$ = new Subject<string>();
 
   constructor() {
+    this.catalog.categories().subscribe({ next: (c) => this.categories.set(c), error: () => {} });
     this.saisie$
       .pipe(debounceTime(200), switchMap((q) => this.reco.suggestions(q)))
       .subscribe({ next: (s) => this.suggestions.set(s) });
@@ -57,7 +64,16 @@ export class Header {
     this.menuOuvert.set(false);
   }
 
+  /** Ferme menus, panneau mobile et suggestions (navigation ou touche Échap). */
+  fermerTout(): void {
+    this.menuOuvert.set(false);
+    this.compteOuvert.set(false);
+    this.categoriesOuvertes.set(false);
+    this.suggestionsOuvertes.set(false);
+  }
+
   logout(): void {
+    this.fermerTout();
     this.auth.logout().subscribe({
       complete: () => {
         this.favoris.reset();

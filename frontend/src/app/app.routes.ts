@@ -95,5 +95,10 @@ export const routes: Routes = [
     canMatch: [adminGuard],
     loadChildren: () => import('./admin/admin.routes').then((m) => m.ADMIN_ROUTES),
   },
+  {
+    path: 'credits-photos',
+    loadComponent: () => import('./shared/credits-photos/credits-photos').then((m) => m.CreditsPhotos),
+    title: 'Crédits photos | IT Tools',
+  },
   { path: '**', redirectTo: '' },
 ];
