@@ -63,6 +63,10 @@ return [
             'url' => env('AWS_URL'),
             'endpoint' => env('AWS_ENDPOINT'),
             'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
+            // Services compatibles S3 (Backblaze B2, R2...) : n'envoyer les sommes de
+            // controle que si elles sont exigees (les SDK AWS recents les ajoutent par defaut)
+            'request_checksum_calculation' => 'when_required',
+            'response_checksum_validation' => 'when_required',
             'throw' => false,
             'report' => false,
         ],
