@@ -1,4 +1,20 @@
 <section class="hero">
+  <!-- Vitrine : photos de produits qui défilent (deux rangées en sens opposés) -->
+  @if (rangees()[0].length) {
+    <div class="vitrine" aria-hidden="true">
+      @for (rangee of rangees(); track $index) {
+        <div class="piste" [class.inverse]="$index === 1">
+          @for (p of rangee; track $index) {
+            <a [routerLink]="['/produit', p.slug]" class="vignette" tabindex="-1">
+              <img [src]="p.image!.url_small" [alt]="p.name" loading="lazy" decoding="async" />
+              <span class="prix">{{ prix(p.price) }}</span>
+              @if (p.discount_percent) { <span class="remise">-{{ p.discount_percent }}%</span> }
+            </a>
+          }
+        </div>
+      }
+    </div>
+  }
   <div class="hero-texte">
     <h1>Le matériel informatique<br /><span>qui vous suit</span></h1>
     <p>Ordinateurs, composants, périphériques et accessoires. Paiement sécurisé, livraison rapide à Ouagadougou.</p>

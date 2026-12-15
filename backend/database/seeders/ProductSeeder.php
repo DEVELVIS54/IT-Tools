@@ -15,6 +15,7 @@ class ProductSeeder extends Seeder
     public function run(): void
     {
         $categories = Category::query()->pluck('id', 'slug');
+        $photos = require database_path('data/photos-produits.php');
         $brands = Brand::query()->pluck('id', 'name');
 
         // [catégorie, marque, nom, prix, prix barré, stock, vedette, caractéristiques]
@@ -93,6 +94,21 @@ class ProductSeeder extends Seeder
                 'is_featured' => $featured,
                 'is_active' => true,
             ]);
+
+            // Vraie photo libre (Wikimedia Commons) si disponible, sinon image provisoire
+            $photo = $photos[$product->slug] ?? null;
+            if ($photo) {
+                ProductImage::query()->create([
+                    'product_id' => $product->id,
+                    'url_small' => $photo['small'],
+                    'url_medium' => $photo['medium'],
+                    'url_large' => $photo['large'],
+                    'alt' => $name,
+                    'position' => 0,
+                ]);
+
+                continue;
+            }
 
             $text = urlencode($brand);
             foreach ([0, 1, 2] as $position) {

@@ -27,6 +27,8 @@ export class Liste implements OnInit {
   protected readonly brands = signal<Brand[]>([]);
   protected readonly categorie = signal<Category | null>(null);
   protected readonly loading = signal(false);
+  /** Sur mobile, les filtres sont repliés derrière un bouton. */
+  protected readonly filtresOuverts = signal(false);
 
   protected recherche = '';
   protected tri: Tri = 'populaire';

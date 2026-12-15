@@ -6,7 +6,10 @@
 </div>
 
 <div class="layout">
-  <aside class="filtres">
+  <button type="button" class="ouvrir-filtres" (click)="filtresOuverts.set(!filtresOuverts())" [attr.aria-expanded]="filtresOuverts()">
+    {{ filtresOuverts() ? 'Masquer les filtres' : 'Filtres et recherche' }}
+  </button>
+  <aside class="filtres" [class.ouverts]="filtresOuverts()">
     <div class="filtre">
       <label>Recherche</label>
       <input type="search" placeholder="Nom, SKU…" [(ngModel)]="recherche" (ngModelChange)="onRecherche()" />
