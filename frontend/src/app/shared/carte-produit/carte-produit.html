@@ -1,37 +1,55 @@
 <article class="carte">
-  <a [routerLink]="['/produit', produit().slug]" class="visuel">
+  <a [routerLink]="['/produit', produit().slug]" class="visuel" [attr.aria-label]="produit().name">
     @if (produit().discount_percent) {
       <span class="remise">-{{ produit().discount_percent }}%</span>
-    }
-    @if (auth.isLoggedIn()) {
-      <button
-        type="button"
-        class="coeur"
-        [class.actif]="favoris.isFavorite(produit().id)"
-        (click)="toggleFavori($event)"
-        [attr.aria-label]="favoris.isFavorite(produit().id) ? 'Retirer des favoris' : 'Ajouter aux favoris'"
-      >
-        {{ favoris.isFavorite(produit().id) ? '♥' : '♡' }}
-      </button>
+    } @else if (produit().is_featured) {
+      <span class="badge">Top vente</span>
     }
     @if (produit().image) {
       <img [src]="produit().image!.url_small" [alt]="produit().image!.alt || produit().name" loading="lazy" decoding="async" />
     } @else {
-      <div class="sans-image">IT Tools</div>
+      <img class="sans-image" src="logo-it-tools.svg" alt="" />
     }
   </a>
+
+  <button
+    type="button"
+    class="coeur"
+    [class.actif]="favoris.isFavorite(produit().id)"
+    (click)="toggleFavori()"
+    [attr.aria-pressed]="favoris.isFavorite(produit().id)"
+    [attr.aria-label]="favoris.isFavorite(produit().id) ? 'Retirer des favoris' : 'Ajouter aux favoris'"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" /></svg>
+  </button>
 
   <div class="infos">
     <span class="marque">{{ produit().brand }}</span>
     <a [routerLink]="['/produit', produit().slug]" class="nom">{{ produit().name }}</a>
+    <span class="stock" [class.rupture]="!produit().in_stock">{{ produit().in_stock ? 'En stock' : 'Rupture de stock' }}</span>
     <div class="prix-ligne">
       <span class="prix">{{ fcfa(produit().price) }}</span>
       @if (produit().compare_at_price) {
         <span class="prix-barre">{{ fcfa(produit().compare_at_price) }}</span>
       }
     </div>
-    <button type="button" class="btn btn-primary ajouter" [disabled]="!produit().in_stock" (click)="ajouter.emit(produit())">
-      {{ produit().in_stock ? 'Ajouter au panier' : 'Indisponible' }}
+    <button
+      type="button"
+      class="ajouter"
+      [class.ok]="etat() === 'ok'"
+      [disabled]="!produit().in_stock || etat() === 'envoi'"
+      (click)="ajouterAuPanier()"
+    >
+      @switch (etat()) {
+        @case ('ok') {
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg> Ajouté au panier
+        }
+        @case ('erreur') { Réessayer }
+        @default {
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6" /><circle cx="10" cy="20" r="1.3" /><circle cx="17" cy="20" r="1.3" /></svg>
+          {{ produit().in_stock ? 'Ajouter au panier' : 'Indisponible' }}
+        }
+      }
     </button>
   </div>
 </article>

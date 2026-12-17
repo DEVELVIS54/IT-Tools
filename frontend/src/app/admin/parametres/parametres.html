@@ -1,0 +1,49 @@
+<div class="page-head">
+  <h1>Paramètres de la boutique</h1>
+</div>
+
+@if (message()) { <p class="alert success">{{ message() }}</p> }
+@if (erreur()) { <p class="alert error">{{ erreur() }}</p> }
+
+<form [formGroup]="form" (ngSubmit)="enregistrer()" class="parametres">
+  <fieldset>
+    <legend>Contact client</legend>
+    <p class="aide">Ces numéros alimentent les boutons « Appeler » et « WhatsApp » du site et du chat.</p>
+    <div class="deux">
+      <label>
+        Téléphone
+        <input type="tel" formControlName="contact_phone" placeholder="+226 70 00 00 00" [class.invalid]="invalide('contact_phone')" />
+        @if (invalide('contact_phone')) { <span class="err">Numéro invalide.</span> }
+      </label>
+      <label>
+        WhatsApp
+        <input type="tel" formControlName="contact_whatsapp" placeholder="+226 70 00 00 00" [class.invalid]="invalide('contact_whatsapp')" />
+        @if (invalide('contact_whatsapp')) { <span class="err">Numéro invalide.</span> }
+      </label>
+    </div>
+    <div class="deux">
+      <label>
+        E-mail
+        <input type="email" formControlName="contact_email" [class.invalid]="invalide('contact_email')" />
+      </label>
+      <label>
+        Adresse
+        <input type="text" formControlName="shop_address" />
+      </label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Boutique</legend>
+    <label>
+      Bandeau d'annonce
+      <input type="text" formControlName="announcement" />
+    </label>
+    <div class="deux">
+      <label>Frais de livraison (FCFA)<input type="number" min="0" formControlName="shipping_fee" /></label>
+      <label>Livraison offerte dès (FCFA)<input type="number" min="0" formControlName="free_shipping_threshold" /></label>
+    </div>
+  </fieldset>
+
+  <button type="submit" class="btn btn-primary" [disabled]="enCours()">{{ enCours() ? 'Enregistrement…' : 'Enregistrer' }}</button>
+</form>

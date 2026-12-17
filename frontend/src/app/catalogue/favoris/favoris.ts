@@ -5,7 +5,6 @@ import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../../core/models/api';
 import { ProductListItem } from '../../core/models/catalog';
 import { CarteProduit } from '../../shared/carte-produit/carte-produit';
-import { CartService } from '../../core/services/cart.service';
 import { FavorisService } from '../../core/services/favoris.service';
 
 @Component({
@@ -16,7 +15,6 @@ import { FavorisService } from '../../core/services/favoris.service';
 })
 export class Favoris implements OnInit {
   private readonly http = inject(HttpClient);
-  private readonly cart = inject(CartService);
   private readonly favoris = inject(FavorisService);
 
   protected readonly produits = signal<ProductListItem[]>([]);
@@ -37,7 +35,4 @@ export class Favoris implements OnInit {
     });
   }
 
-  ajouterAuPanier(produit: ProductListItem): void {
-    this.cart.add(produit.id).subscribe();
-  }
 }

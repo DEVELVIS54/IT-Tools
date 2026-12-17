@@ -40,7 +40,7 @@
 
 .principale {
   aspect-ratio: 1;
-  background: var(--itt-grey-bg);
+  background: radial-gradient(circle at 50% 42%, #ffffff 0%, #f1f4f2 62%, #e9eeeb 100%);
   border-radius: var(--itt-radius);
   display: grid;
   place-items: center;

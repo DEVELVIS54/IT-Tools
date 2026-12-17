@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="IT Tools">
+  <circle cx="32" cy="32" r="32" fill="#146C3C"/>
+  <!-- Clé plate (tête en haut à gauche) -->
+  <g transform="rotate(-45 32 32)" fill="#fff">
+    <rect x="29.4" y="22" width="5.2" height="29" rx="2.6"/>
+    <circle cx="32" cy="17.5" r="7.6"/>
+    <rect x="29.6" y="8" width="4.8" height="9.5" rx="1" fill="#146C3C"/>
+  </g>
+  <!-- Tournevis (pointe en haut à droite) -->
+  <g transform="rotate(45 32 32)" fill="#fff">
+    <path d="M30.9 11.5h2.2l.6 1.6v18.4h-3.4V13.1z"/>
+    <rect x="28.2" y="31" width="7.6" height="20.5" rx="3.4"/>
+    <rect x="28.2" y="34" width="7.6" height="1.6" fill="#146C3C" opacity=".35"/>
+  </g>
+</svg>

@@ -13,15 +13,15 @@ class SettingSeeder extends Seeder
             'boutique' => [
                 'shop.name' => 'IT Tools',
                 'shop.slogan' => 'Le matériel informatique qui vous suit',
-                'shop.address' => '[Adresse à compléter], Ouagadougou',
+                'shop.address' => 'Ouagadougou, Burkina Faso',
                 'shop.currency' => 'XOF',
                 'shop.maintenance' => false,
                 'shop.announcement' => 'Livraison rapide · Paiement sécurisé · Support 7j/7',
             ],
             'contact' => [
-                'contact.phone' => '+226 00 00 00 00',
-                'contact.whatsapp' => '+22600000000',
-                'contact.email' => 'support@ittools.test',
+                'contact.phone' => '+226 54 79 14 68',
+                'contact.whatsapp' => '+22654791468',
+                'contact.email' => 'develvis76@gmail.com',
             ],
             'livraison' => [
                 'shipping.fee' => 1500,

@@ -1,15 +1,15 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { Subject } from 'rxjs';
+import { combineLatest, Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { CatalogService } from '../../core/services/catalog.service';
-import { CartService } from '../../core/services/cart.service';
 import { RecoService } from '../../core/services/reco.service';
 import { Brand, Category, Paginated, ProductListItem } from '../../core/models/catalog';
 import { CarteProduit } from '../../shared/carte-produit/carte-produit';
 
 type Tri = 'populaire' | 'recent' | 'prix_asc' | 'prix_desc' | 'nom';
+const TRIS: Tri[] = ['populaire', 'recent', 'prix_asc', 'prix_desc', 'nom'];
 
 @Component({
   selector: 'app-liste',
@@ -20,7 +20,6 @@ type Tri = 'populaire' | 'recent' | 'prix_asc' | 'prix_desc' | 'nom';
 export class Liste implements OnInit {
   private readonly catalog = inject(CatalogService);
   private readonly route = inject(ActivatedRoute);
-  private readonly cart = inject(CartService);
   private readonly reco = inject(RecoService);
 
   protected readonly page = signal<Paginated<ProductListItem> | null>(null);
@@ -45,7 +44,14 @@ export class Liste implements OnInit {
     this.catalog.brands().subscribe({ next: (b) => this.brands.set(b) });
     this.recherche$.pipe(debounceTime(300)).subscribe(() => this.recharger());
 
-    this.route.paramMap.subscribe((params) => {
+    combineLatest([this.route.paramMap, this.route.queryParamMap]).subscribe(([params, q]) => {
+      this.recherche = q.get('q') ?? '';
+      const marques = q.get('brand');
+      if (marques) {
+        this.marquesChoisies = new Set(marques.split(',').filter(Boolean));
+      }
+      const sort = q.get('sort') as Tri | null;
+      this.tri = sort && TRIS.includes(sort) ? sort : 'populaire';
       this.categorieSlug = params.get('slug');
       this.categorie.set(null);
       if (this.categorieSlug) {
@@ -61,14 +67,6 @@ export class Liste implements OnInit {
       }
       this.currentPage = 1;
       this.charger();
-    });
-
-    this.route.queryParamMap.subscribe((q) => {
-      const sort = q.get('sort') as Tri | null;
-      if (sort) {
-        this.tri = sort;
-        this.charger();
-      }
     });
   }
 
@@ -102,9 +100,6 @@ export class Liste implements OnInit {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  ajouterAuPanier(produit: ProductListItem): void {
-    this.cart.add(produit.id).subscribe();
-  }
 
   private charger(): void {
     this.loading.set(true);

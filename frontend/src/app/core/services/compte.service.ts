@@ -71,6 +71,7 @@ export class CompteService {
     address_id?: number;
     address?: Partial<Address>;
     promo_code?: string;
+    save_address?: boolean;
   }): Observable<Order> {
     const key = uuidV4();
     return this.http

@@ -33,7 +33,7 @@ export class MonCompte implements OnInit {
     first_name: ['', Validators.required],
     last_name: ['', Validators.required],
     email: ['', [Validators.required, Validators.email]],
-    phone: [''],
+    phone: ['', [Validators.maxLength(30), Validators.pattern(/^[0-9+\s().-]{6,30}$/)]],
   });
 
   protected readonly motDePasse = this.fb.group({
@@ -61,9 +61,12 @@ export class MonCompte implements OnInit {
     this.profilMsg.set('');
     this.profilErr.set('');
     this.compte.updateProfile(this.profil.getRawValue()).subscribe({
-      next: () => {
+      next: (user) => {
+        // Bug corrigé : l'utilisateur en mémoire n'était jamais rafraîchi, le numéro
+        // semblait donc « non enregistré » en revenant sur la page.
+        this.auth.refreshUser(user);
+        this.profil.patchValue({ first_name: user.first_name, last_name: user.last_name, email: user.email, phone: user.phone ?? '' });
         this.profilMsg.set('Profil mis à jour.');
-        this.auth.ensureLoaded();
       },
       error: (e) => this.profilErr.set(extractApiError(e).message),
     });

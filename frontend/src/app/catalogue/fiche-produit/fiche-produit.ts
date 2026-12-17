@@ -1,4 +1,4 @@
-import { Component, inject, input, OnInit, signal } from '@angular/core';
+import { Component, effect, inject, input, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { CatalogService } from '../../core/services/catalog.service';
@@ -10,6 +10,7 @@ import { RecoService } from '../../core/services/reco.service';
 import { ProductListItem } from '../../core/models/catalog';
 import { CarteProduit } from '../../shared/carte-produit/carte-produit';
 import { formatFcfa } from '../../shared/utils/format';
+import { SettingsService } from '../../core/services/settings.service';
 
 @Component({
   selector: 'app-fiche-produit',
@@ -17,7 +18,7 @@ import { formatFcfa } from '../../shared/utils/format';
   templateUrl: './fiche-produit.html',
   styleUrl: './fiche-produit.scss',
 })
-export class FicheProduit implements OnInit {
+export class FicheProduit {
   // Liaison d'entrée du routeur (withComponentInputBinding)
   readonly slug = input<string>('');
 
@@ -26,6 +27,7 @@ export class FicheProduit implements OnInit {
   protected readonly favoris = inject(FavorisService);
   protected readonly cart = inject(CartService);
   private readonly reco = inject(RecoService);
+  private readonly settings = inject(SettingsService);
   protected readonly fcfa = formatFcfa;
 
   protected readonly produit = signal<Product | null>(null);
@@ -36,8 +38,24 @@ export class FicheProduit implements OnInit {
   protected readonly related = signal<ProductListItem[]>([]);
   protected readonly loading = signal(true);
 
-  ngOnInit(): void {
-    const slug = this.slug();
+  constructor() {
+    // Recharge à chaque changement de slug : cliquer sur un produit lié depuis une fiche
+    // changeait l'URL sans changer la page (composant réutilisé par le routeur).
+    effect(() => {
+      const slug = this.slug();
+      untracked(() => this.charger(slug));
+    });
+  }
+
+  private charger(slug: string): void {
+    this.loading.set(true);
+    this.introuvable.set(false);
+    this.imageActive.set(0);
+    this.quantite.set(1);
+    this.related.set([]);
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0 });
+    }
     if (!slug) {
       this.introuvable.set(true);
       this.loading.set(false);
@@ -89,13 +107,14 @@ export class FicheProduit implements OnInit {
   }
 
   ajouterRelated(p: ProductListItem): void {
-    this.cart.add(p.id).subscribe();
     this.reco.track({ type: 'add_to_cart', product_id: p.id });
   }
 
-  whatsappLien(): string {
-    const p = this.produit();
-    const texte = encodeURIComponent(`Bonjour, je suis intéressé par : ${p?.name}`);
-    return `https://wa.me/22600000000?text=${texte}`;
+  whatsappLien(): string | null {
+    return this.settings.whatsappLink(`Bonjour, je suis intéressé par : ${this.produit()?.name ?? ''}`);
+  }
+
+  telephoneLien(): string | null {
+    return this.settings.phoneLink();
   }
 }

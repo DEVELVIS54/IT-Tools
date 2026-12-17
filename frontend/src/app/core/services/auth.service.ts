@@ -79,6 +79,11 @@ export class AuthService {
       .pipe(map((res) => res.message ?? ''));
   }
 
+  /** Met à jour l'utilisateur affiché (après modification du profil). */
+  refreshUser(user: User): void {
+    this.setUser(user);
+  }
+
   /** Oublie l'utilisateur côté front (après déconnexion ou réponse 401). */
   clear(): void {
     this.setUser(null);

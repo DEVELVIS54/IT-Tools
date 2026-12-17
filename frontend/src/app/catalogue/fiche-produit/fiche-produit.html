@@ -75,8 +75,8 @@
 
       <div class="contact">
         <span>Une question ?</span>
-        <a [href]="whatsappLien()" target="_blank" rel="noopener">WhatsApp</a>
-        <a href="tel:+22600000000">Appeler</a>
+        @if (whatsappLien(); as wa) { <a [href]="wa" target="_blank" rel="noopener">WhatsApp</a> }
+        @if (telephoneLien(); as tel) { <a [href]="tel">Appeler</a> }
       </div>
 
       @if (p.description) {
@@ -107,7 +107,7 @@
       <h2>Souvent achetés ensemble</h2>
       <div class="grille">
         @for (r of related(); track r.id) {
-          <app-carte-produit [produit]="r" (ajouter)="ajouterRelated($event)" />
+          <app-carte-produit [produit]="r" (ajoute)="ajouterRelated($event)" />
         }
       </div>
     </section>
