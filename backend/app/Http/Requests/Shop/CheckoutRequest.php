@@ -19,11 +19,12 @@ class CheckoutRequest extends FormRequest
             'address_id' => ['nullable', 'integer', Rule::exists('addresses', 'id')->where('user_id', $this->user()->id)],
             'address' => ['nullable', 'array', 'required_without:address_id'],
             'address.full_name' => ['required_with:address', 'string', 'max:160'],
-            'address.phone' => ['required_with:address', 'string', 'max:30'],
+            'address.phone' => ['required_with:address', 'string', 'max:30', 'regex:/^[0-9+\s().-]{6,30}$/'],
             'address.city' => ['required_with:address', 'string', 'max:100'],
             'address.district' => ['nullable', 'string', 'max:120'],
             'address.street' => ['nullable', 'string', 'max:200'],
             'address.details' => ['nullable', 'string', 'max:300'],
+            'save_address' => ['sometimes', 'boolean'],
             'promo_code' => ['nullable', 'string', 'max:40'],
         ];
     }

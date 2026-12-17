@@ -129,4 +129,47 @@ class OrderTest extends ShopTestCase
         $autre = User::factory()->create();
         $this->actingAs($autre, 'web')->getJson("/api/v1/orders/{$order->id}")->assertForbidden();
     }
+
+    public function test_adresse_saisie_a_la_commande_est_enregistree_avec_le_numero(): void
+    {
+        $user = User::factory()->create(['phone' => null]);
+        $product = $this->makeProduct(['stock' => 5]);
+        $this->remplirPanier($user, $product->id, 1);
+
+        $adresse = ['full_name' => 'Awa Ouedraogo', 'phone' => '+226 70 12 34 56', 'city' => 'Ouagadougou'];
+        $this->actingAs($user, 'web')->postJson('/api/v1/orders', ['address' => $adresse])->assertCreated();
+
+        $this->assertDatabaseHas('addresses', ['user_id' => $user->id, 'phone' => '+226 70 12 34 56', 'is_default' => true]);
+        $this->assertSame('+226 70 12 34 56', $user->fresh()->phone);
+
+        // Même adresse à la commande suivante : pas de doublon
+        $this->remplirPanier($user, $product->id, 1);
+        $this->actingAs($user, 'web')->postJson('/api/v1/orders', ['address' => $adresse])->assertCreated();
+        $this->assertSame(1, $user->addresses()->count());
+    }
+
+    public function test_adresse_non_enregistree_si_le_client_refuse(): void
+    {
+        $user = User::factory()->create();
+        $product = $this->makeProduct(['stock' => 5]);
+        $this->remplirPanier($user, $product->id, 1);
+
+        $this->actingAs($user, 'web')->postJson('/api/v1/orders', [
+            'address' => ['full_name' => 'Awa', 'phone' => '+226 70 12 34 56', 'city' => 'Ouagadougou'],
+            'save_address' => false,
+        ])->assertCreated();
+
+        $this->assertSame(0, $user->addresses()->count());
+    }
+
+    public function test_numero_invalide_refuse_a_la_commande(): void
+    {
+        $user = User::factory()->create();
+        $product = $this->makeProduct(['stock' => 5]);
+        $this->remplirPanier($user, $product->id, 1);
+
+        $this->actingAs($user, 'web')->postJson('/api/v1/orders', [
+            'address' => ['full_name' => 'Awa', 'phone' => 'pas un numéro', 'city' => 'Ouagadougou'],
+        ])->assertUnprocessable()->assertJsonValidationErrors(['address.phone']);
+    }
 }

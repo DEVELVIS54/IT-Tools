@@ -7,8 +7,8 @@
     </button>
 
     <a routerLink="/" class="logo" (click)="fermerTout()">
-      <span class="logo-mark">IT</span>
-      <span class="logo-text">IT Tools</span>
+      <img class="logo-mark" src="logo-it-tools.svg" alt="" width="40" height="40" />
+      <span class="logo-text">IT <span>Tools</span></span>
     </a>
 
     <div class="recherche-zone">
@@ -137,7 +137,7 @@
   <div class="voile" (click)="menuOuvert.set(false)" aria-hidden="true"></div>
   <aside class="panneau" aria-label="Menu" (keydown.escape)="menuOuvert.set(false)">
     <div class="panneau-tete">
-      <span class="logo"><span class="logo-mark">IT</span> IT Tools</span>
+      <span class="logo"><img class="logo-mark" src="logo-it-tools.svg" alt="" width="40" height="40" /> IT Tools</span>
       <button type="button" class="fermer" (click)="menuOuvert.set(false)" aria-label="Fermer le menu">✕</button>
     </div>
 

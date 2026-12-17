@@ -16,6 +16,9 @@
   z-index: 10;
 
   .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     font-weight: 800;
   }
 

@@ -1,42 +1,68 @@
+<!-- Bannière principale -->
 <section class="hero">
-  <!-- Vitrine : photos de produits qui défilent (deux rangées en sens opposés) -->
-  @if (rangees()[0].length) {
-    <div class="vitrine" aria-hidden="true">
-      @for (rangee of rangees(); track $index) {
-        <div class="piste" [class.inverse]="$index === 1">
-          @for (p of rangee; track $index) {
-            <a [routerLink]="['/produit', p.slug]" class="vignette" tabindex="-1">
-              <img [src]="p.image!.url_small" [alt]="p.name" loading="lazy" decoding="async" />
-              <span class="prix">{{ prix(p.price) }}</span>
-              @if (p.discount_percent) { <span class="remise">-{{ p.discount_percent }}%</span> }
-            </a>
+  <div class="hero-carte">
+    <div class="hero-texte">
+      <span class="pastille-haut">IT Tools · Ouagadougou</span>
+      <h1>Le matériel informatique<br /><span>qui vous suit</span></h1>
+      <p>Ordinateurs, composants, périphériques et accessoires des grandes marques. Paiement Orange Money, Moov Money ou carte, livraison rapide.</p>
+      <div class="hero-actions">
+        <a routerLink="/catalogue" class="btn btn-primary">
+          Voir le catalogue
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+        </a>
+        <a routerLink="/catalogue" [queryParams]="{ sort: 'populaire' }" class="btn btn-blanc">Meilleures ventes</a>
+      </div>
+      <ul class="atouts">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7" /><circle cx="7" cy="17.5" r="1.6" /><circle cx="17" cy="17.5" r="1.6" /></svg>Livraison rapide</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.4 3 8.4 7 9.5 4-1.1 7-5.1 7-9.5V6z" /><path d="m9 12 2 2 4-4" /></svg>Garantie</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13a8 8 0 0 1 16 0" /><rect x="3" y="13" width="4" height="6" rx="1.5" /><rect x="17" y="13" width="4" height="6" rx="1.5" /></svg>Support 7j/7</li>
+      </ul>
+    </div>
+
+    <div class="hero-visuel">
+      @if (heroProduit(); as h) {
+        <a [routerLink]="['/produit', h.slug]" class="hero-produit">
+          <span class="halo" aria-hidden="true"></span>
+          @for (p of heroProduits(); track p.id; let i = $index) {
+            <img [src]="grande(p.image!.url_small)" [alt]="p.name" [class.visible]="i === heroIndex()" [attr.fetchpriority]="i === 0 ? 'high' : null" />
           }
-        </div>
+          <span class="etiquette">
+            <small>{{ h.brand }}</small>
+            <strong>{{ h.name }}</strong>
+            <span>{{ prix(h.price) }} @if (h.discount_percent) { <em>-{{ h.discount_percent }}%</em> }</span>
+          </span>
+        </a>
+        @if (heroProduits().length > 1) {
+          <div class="points" role="tablist" aria-label="Produits mis en avant">
+            @for (p of heroProduits(); track p.id; let i = $index) {
+              <button type="button" role="tab" [class.actif]="i === heroIndex()" [attr.aria-selected]="i === heroIndex()" [attr.aria-label]="p.name" (click)="choisirHero(i)"></button>
+            }
+          </div>
+        }
       }
     </div>
-  }
-  <div class="hero-texte">
-    <h1>Le matériel informatique<br /><span>qui vous suit</span></h1>
-    <p>Ordinateurs, composants, périphériques et accessoires. Paiement sécurisé, livraison rapide à Ouagadougou.</p>
-    <div class="hero-actions">
-      <a routerLink="/catalogue" class="btn btn-primary">Voir le catalogue</a>
-      <a routerLink="/catalogue" [queryParams]="{ sort: 'populaire' }" class="btn btn-outline">Meilleures ventes</a>
-    </div>
-    <ul class="atouts">
-      <li>Livraison rapide</li>
-      <li>Paiement sécurisé</li>
-      <li>Support 7j/7</li>
-    </ul>
   </div>
 </section>
 
+<!-- Catégories avec photo -->
 <section class="bloc">
-  <h2>Nos catégories</h2>
+  <div class="bloc-tete">
+    <h2>Acheter par catégorie</h2>
+    <a routerLink="/catalogue" class="voir-tout">Toutes les catégories →</a>
+  </div>
   <div class="categories">
-    @for (c of categories(); track c.id) {
+    @for (c of categoriesAvecImage(); track c.id) {
       <a [routerLink]="['/categorie', c.slug]" class="categorie">
-        <span class="cat-nom">{{ c.name }}</span>
-        <span class="fleche">→</span>
+        <span class="cat-visuel">
+          @if (c.photo) { <img [src]="c.photo" [alt]="" loading="lazy" decoding="async" /> }
+        </span>
+        <span class="cat-pied">
+          <span>
+            <strong>{{ c.name }}</strong>
+            @if (c.products_count) { <small>{{ c.products_count }} produits</small> }
+          </span>
+          <span class="fleche" aria-hidden="true">→</span>
+        </span>
       </a>
     }
   </div>
@@ -45,36 +71,89 @@
 <section class="bloc">
   <div class="bloc-tete">
     <h2>Meilleures ventes</h2>
-    <a routerLink="/catalogue" class="voir-tout">Tout voir →</a>
+    <a routerLink="/catalogue" [queryParams]="{ sort: 'populaire' }" class="voir-tout">Tout voir →</a>
   </div>
   @if (loading()) {
-    <p class="etat">Chargement…</p>
+    <div class="grille">
+      @for (i of [1, 2, 3, 4]; track i) { <div class="squelette"></div> }
+    </div>
   } @else {
     <div class="grille">
       @for (p of featured(); track p.id) {
-        <app-carte-produit [produit]="p" (ajouter)="ajouterAuPanier($event)" />
+        <app-carte-produit [produit]="p" />
       }
     </div>
   }
 </section>
 
+<!-- Bannière promotion -->
+@if (promo(); as pr) {
+  <section class="bloc bloc-serre">
+    <a [routerLink]="['/produit', pr.slug]" class="promo">
+      <div class="promo-texte">
+        <span class="pastille-haut clair">Offre limitée</span>
+        <h2>Jusqu'à <span>-{{ remiseMax() }}%</span></h2>
+        <p>Sur une sélection d'ordinateurs, de composants et d'accessoires. Stocks limités.</p>
+        <span class="btn btn-blanc">Profiter de l'offre <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></span>
+      </div>
+      <img [src]="grande(pr.image!.url_small)" [alt]="pr.name" loading="lazy" decoding="async" />
+    </a>
+  </section>
+}
+
+<section class="bloc">
+  <div class="bloc-tete">
+    <h2>Nouveautés</h2>
+    <a routerLink="/catalogue" [queryParams]="{ sort: 'recent' }" class="voir-tout">Tout voir →</a>
+  </div>
+  <div class="grille">
+    @for (p of nouveautes(); track p.id) {
+      <app-carte-produit [produit]="p" />
+    }
+  </div>
+</section>
+
 @if (forYou().length) {
   <section class="bloc">
     <div class="bloc-tete">
-      <h2>Pour vous</h2>
+      <h2>Recommandé pour vous</h2>
       <a routerLink="/catalogue" class="voir-tout">Tout voir →</a>
     </div>
     <div class="grille">
       @for (p of forYou(); track p.id) {
-        <app-carte-produit [produit]="p" (ajouter)="ajouterAuPanier($event)" />
+        <app-carte-produit [produit]="p" />
+      }
+    </div>
+  </section>
+}
+
+<!-- Marques -->
+@if (marques().length) {
+  <section class="bloc bloc-serre">
+    <h2 class="titre-centre">Les marques que nous distribuons</h2>
+    <div class="marques">
+      @for (m of marques(); track m.id) {
+        <a routerLink="/catalogue" [queryParams]="{ brand: m.slug }">{{ m.name }}</a>
       }
     </div>
   </section>
 }
 
 <section class="reassurance">
-  <div><strong>Livraison</strong><span>Partout à Ouagadougou</span></div>
-  <div><strong>Paiement sécurisé</strong><span>Orange Money, Moov Money, carte</span></div>
-  <div><strong>Retours</strong><span>Produits garantis</span></div>
-  <div><strong>Support</strong><span>Chat, WhatsApp, téléphone</span></div>
+  <div>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7" /><circle cx="7" cy="17.5" r="1.6" /><circle cx="17" cy="17.5" r="1.6" /></svg>
+    <p><strong>Livraison</strong><span>Offerte dès 100 000 FCFA</span></p>
+  </div>
+  <div>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>
+    <p><strong>Paiement sécurisé</strong><span>Orange Money, Moov Money, carte</span></p>
+  </div>
+  <div>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2" /><path d="M4 4v4h4" /></svg>
+    <p><strong>Retours faciles</strong><span>Produits garantis</span></p>
+  </div>
+  <div>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13a8 8 0 0 1 16 0" /><rect x="3" y="13" width="4" height="6" rx="1.5" /><rect x="17" y="13" width="4" height="6" rx="1.5" /></svg>
+    <p><strong>Support 7j/7</strong><span>Chat, WhatsApp, téléphone</span></p>
+  </div>
 </section>

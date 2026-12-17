@@ -117,6 +117,25 @@ class OrderService
         return collect($inline)->only(['label', 'full_name', 'phone', 'city', 'district', 'street', 'details'])->all();
     }
 
+    /** Enregistre une adresse saisie a la volee dans le carnet du client (sans doublon). */
+    public function rememberAddress(User $user, array $snapshot): void
+    {
+        $exists = $user->addresses()
+            ->where('full_name', $snapshot['full_name'] ?? '')
+            ->where('phone', $snapshot['phone'] ?? '')
+            ->where('city', $snapshot['city'] ?? '')
+            ->exists();
+
+        if (! $exists) {
+            $first = $user->addresses()->doesntExist();
+            $user->addresses()->create($snapshot + ['is_default' => $first]);
+        }
+
+        if (blank($user->phone) && filled($snapshot['phone'] ?? null)) {
+            $user->forceFill(['phone' => $snapshot['phone']])->save();
+        }
+    }
+
     public function findPromo(?string $code): ?PromoCode
     {
         if (! $code) {

@@ -2,15 +2,17 @@
   <h1>Crédits photos</h1>
   <p class="intro">
     Les photos des produits proviennent de <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a>
-    et sont utilisées selon leurs licences libres (CC0, domaine public, Creative Commons BY et BY-SA).
-    Elles illustrent des produits de démonstration fictifs.
+    et sont utilisées selon leurs licences libres (CC0, Creative Commons BY et BY-SA).
+    Elles ont été <strong>modifiées</strong> : arrière-plan retiré et recadrage ; les versions modifiées restent sous la même licence.
+    IT Tools est un site de démonstration (projet portfolio) : aucune vente réelle n'a lieu et les marques citées
+    appartiennent à leurs propriétaires respectifs.
   </p>
   <ul class="liste">
     @for (c of credits; track c.produit) {
       <li>
-        <img [src]="c.miniature" [alt]="c.produit" loading="lazy" decoding="async" />
+        <img [src]="c.miniature" [alt]="c.nom" loading="lazy" decoding="async" />
         <div>
-          <strong>{{ c.produit }}</strong>
+          <strong>{{ c.nom }}</strong>
           <span>Auteur : {{ c.auteur }}</span>
           <span>
             Licence :

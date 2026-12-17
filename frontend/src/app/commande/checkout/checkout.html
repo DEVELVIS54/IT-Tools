@@ -41,6 +41,13 @@
               </div>
               <label>Rue / repères<input type="text" formControlName="street" /></label>
               <label>Détails<input type="text" formControlName="details" /></label>
+              @if (form.controls.phone.touched && form.controls.phone.invalid) {
+                <p class="champ-erreur">Numéro de téléphone invalide (ex. +226 70 00 00 00).</p>
+              }
+              <label class="case">
+                <input type="checkbox" [checked]="enregistrerAdresse()" (change)="enregistrerAdresse.set(!enregistrerAdresse())" />
+                Enregistrer cette adresse et ce numéro pour mes prochaines commandes
+              </label>
             </form>
           }
         </section>
