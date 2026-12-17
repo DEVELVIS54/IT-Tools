@@ -1,0 +1,57 @@
+.parametres {
+  display: grid;
+  gap: 20px;
+  max-width: 760px;
+
+  fieldset {
+    border: 1px solid var(--itt-border);
+    border-radius: var(--itt-radius);
+    padding: 18px 20px 20px;
+    display: grid;
+    gap: 14px;
+  }
+
+  legend {
+    font-weight: 800;
+    padding: 0 6px;
+  }
+
+  .aide {
+    margin: 0;
+    color: var(--itt-muted);
+    font-size: 0.9rem;
+  }
+
+  label {
+    display: grid;
+    gap: 6px;
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+
+  input {
+    padding: 10px 12px;
+    border: 1.5px solid var(--itt-border);
+    border-radius: var(--itt-radius-sm);
+    font: inherit;
+
+    &:focus { outline: none; border-color: var(--itt-green); }
+    &.invalid { border-color: var(--itt-status-cancelled); }
+  }
+
+  .err {
+    color: var(--itt-status-cancelled);
+    font-weight: 500;
+    font-size: 0.82rem;
+  }
+
+  .deux {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+
+    @media (max-width: 640px) { grid-template-columns: 1fr; }
+  }
+
+  button { justify-self: start; }
+}

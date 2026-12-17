@@ -28,6 +28,11 @@ export const ADMIN_ROUTES: Routes = [
         title: 'Modifier le produit | Admin IT Tools',
       },
       {
+        path: 'parametres',
+        loadComponent: () => import('./parametres/parametres').then((m) => m.Parametres),
+        title: 'Paramètres | Admin IT Tools',
+      },
+      {
         path: 'commandes',
         loadComponent: () => import('./commandes-admin/commandes-admin').then((m) => m.CommandesAdmin),
         title: 'Commandes | Admin IT Tools',

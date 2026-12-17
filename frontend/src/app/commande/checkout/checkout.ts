@@ -2,6 +2,7 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { CartService } from '../../core/services/cart.service';
+import { AuthService } from '../../core/services/auth.service';
 import { CompteService } from '../../core/services/compte.service';
 import { Address } from '../../core/models/shop';
 import { formatFcfa } from '../../shared/utils/format';
@@ -16,6 +17,8 @@ import { extractApiError } from '../../shared/utils/api-error';
 export class Checkout implements OnInit {
   protected readonly cart = inject(CartService);
   private readonly compte = inject(CompteService);
+  private readonly auth = inject(AuthService);
+  protected readonly enregistrerAdresse = signal(true);
   private readonly router = inject(Router);
   private readonly fb = inject(NonNullableFormBuilder);
   protected readonly fcfa = formatFcfa;
@@ -35,7 +38,7 @@ export class Checkout implements OnInit {
 
   protected readonly form = this.fb.group({
     full_name: ['', [Validators.required, Validators.maxLength(160)]],
-    phone: ['', [Validators.required, Validators.maxLength(30)]],
+    phone: ['', [Validators.required, Validators.maxLength(30), Validators.pattern(/^[0-9+\s().-]{6,30}$/)]],
     city: ['', [Validators.required, Validators.maxLength(100)]],
     district: [''],
     street: [''],
@@ -44,6 +47,10 @@ export class Checkout implements OnInit {
 
   ngOnInit(): void {
     this.cart.load();
+    const u = this.auth.user();
+    if (u) {
+      this.form.patchValue({ full_name: `${u.first_name} ${u.last_name}`.trim(), phone: u.phone ?? '' });
+    }
     this.compte.addresses().subscribe({
       next: (list) => {
         this.addresses.set(list);
@@ -88,13 +95,14 @@ export class Checkout implements OnInit {
   commander(): void {
     this.error.set('');
 
-    const payload: { address_id?: number; address?: Partial<Address>; promo_code?: string } = {};
+    const payload: { address_id?: number; address?: Partial<Address>; promo_code?: string; save_address?: boolean } = {};
     if (this.useNew()) {
       if (this.form.invalid) {
         this.form.markAllAsTouched();
         return;
       }
       payload.address = this.form.getRawValue();
+      payload.save_address = this.enregistrerAdresse();
     } else if (this.selectedAddressId()) {
       payload.address_id = this.selectedAddressId()!;
     } else {

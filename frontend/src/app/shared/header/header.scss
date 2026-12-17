@@ -18,10 +18,8 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 
 .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.25rem; flex-shrink: 0; }
 
-.logo-mark {
-  display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%;
-  background: var(--itt-green); color: #fff; font-size: 0.8rem;
-}
+.logo-mark { display: block; width: 40px; height: 40px; flex-shrink: 0; }
+.logo-text { letter-spacing: -0.02em; span { color: var(--itt-green); } }
 
 .recherche-zone { position: relative; flex: 1; min-width: 0; }
 

@@ -12,7 +12,7 @@
 } @else {
   <div class="grille">
     @for (p of produits(); track p.id) {
-      <app-carte-produit [produit]="p" (ajouter)="ajouterAuPanier($event)" />
+      <app-carte-produit [produit]="p" />
     }
   </div>
 }

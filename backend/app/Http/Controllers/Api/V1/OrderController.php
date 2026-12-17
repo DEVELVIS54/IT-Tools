@@ -95,6 +95,12 @@ class OrderController extends Controller
 
         try {
             $order = $this->orders->createFromCart($user, $cart, $shipping, $promo);
+
+            // Adresse saisie au moment de commander : on la garde dans le carnet
+            // (et le numero dans le profil s'il est vide) pour ne pas la retaper.
+            if (! $request->integer('address_id') && $request->boolean('save_address', true)) {
+                $this->orders->rememberAddress($user, $shipping);
+            }
         } catch (StockException $e) {
             return ApiResponse::error($e->getMessage(), null, 409);
         } catch (RuntimeException $e) {

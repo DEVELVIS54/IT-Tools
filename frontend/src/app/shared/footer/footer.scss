@@ -15,10 +15,7 @@ a:hover { color: #fff; text-decoration: underline; }
 
 .logo { display: inline-flex; align-items: center; gap: 10px; color: #fff; font-weight: 800; font-size: 1.2rem; margin-bottom: 12px; }
 
-.logo-mark {
-  display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
-  background: var(--itt-green); color: #fff; font-size: 0.78rem;
-}
+.logo-mark { display: block; width: 40px; height: 40px; }
 
 p { margin: 0 0 10px; line-height: 1.5; }
 .demo { font-size: 0.8rem; color: #8b939c; }

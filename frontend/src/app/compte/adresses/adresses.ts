@@ -1,5 +1,6 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AuthService } from '../../core/services/auth.service';
 import { CompteService } from '../../core/services/compte.service';
 import { Address } from '../../core/models/shop';
 import { extractApiError } from '../../shared/utils/api-error';
@@ -12,6 +13,7 @@ import { extractApiError } from '../../shared/utils/api-error';
 })
 export class Adresses implements OnInit {
   private readonly compte = inject(CompteService);
+  private readonly auth = inject(AuthService);
   private readonly fb = inject(NonNullableFormBuilder);
 
   protected readonly addresses = signal<Address[]>([]);
@@ -37,6 +39,10 @@ export class Adresses implements OnInit {
   ouvrirAjout(): void {
     this.editingId.set(null);
     this.form.reset();
+    const u = this.auth.user();
+    if (u) {
+      this.form.patchValue({ full_name: `${u.first_name} ${u.last_name}`.trim(), phone: u.phone ?? '' });
+    }
     this.showForm.set(true);
   }
 

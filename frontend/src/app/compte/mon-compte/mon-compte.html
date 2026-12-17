@@ -27,7 +27,10 @@
               <label>Nom<input type="text" formControlName="last_name" /></label>
             </div>
             <label>E-mail<input type="email" formControlName="email" /></label>
-            <label>Téléphone<input type="tel" formControlName="phone" placeholder="+226 ..." /></label>
+            <label>Téléphone<input type="tel" formControlName="phone" placeholder="+226 70 00 00 00" autocomplete="tel" /></label>
+            @if (profil.controls.phone.touched && profil.controls.phone.invalid) {
+              <span class="alert error">Numéro invalide : chiffres, espaces et + uniquement (ex. +226 70 00 00 00).</span>
+            }
             <button type="submit" class="btn btn-primary btn-sm">Enregistrer</button>
           </form>
         }

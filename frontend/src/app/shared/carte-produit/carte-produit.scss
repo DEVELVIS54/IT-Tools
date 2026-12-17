@@ -1,15 +1,20 @@
 .carte {
+  position: relative;
   display: flex;
   flex-direction: column;
+  height: 100%;
   background: var(--itt-white);
   border: 1px solid var(--itt-border);
-  border-radius: var(--itt-radius);
-  overflow: hidden;
-  transition: box-shadow 0.2s, transform 0.2s;
+  border-radius: 18px;
+  padding: 10px;
+  transition: box-shadow 0.25s, transform 0.25s, border-color 0.25s;
 
   &:hover {
-    box-shadow: var(--itt-shadow);
-    transform: translateY(-2px);
+    border-color: transparent;
+    box-shadow: 0 14px 34px rgba(17, 20, 24, 0.1);
+    transform: translateY(-3px);
+
+    .visuel img { transform: scale(1.05); }
   }
 }
 
@@ -17,112 +22,154 @@
   position: relative;
   display: block;
   aspect-ratio: 1;
-  background: var(--itt-grey-bg);
+  border-radius: 14px;
+  background: radial-gradient(circle at 50% 42%, #ffffff 0%, #f1f4f2 62%, #e9eeeb 100%);
+  overflow: hidden;
 
   img {
     width: 100%;
     height: 100%;
     object-fit: contain;
-    padding: 12px;
+    padding: 8%;
+    transition: transform 0.35s ease;
   }
 
-  .sans-image {
-    display: grid;
-    place-items: center;
-    height: 100%;
-    color: var(--itt-muted);
-    font-weight: 700;
-  }
+  .sans-image { padding: 30%; opacity: 0.25; }
 }
 
-.remise {
+.remise,
+.badge {
   position: absolute;
+  z-index: 1;
   top: 10px;
   left: 10px;
-  background: var(--itt-green);
-  color: #fff;
-  font-weight: 700;
-  font-size: 0.78rem;
-  padding: 3px 10px;
+  padding: 4px 10px;
   border-radius: var(--itt-radius-pill);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
 }
+
+.remise { background: var(--itt-green); color: #fff; }
+.badge { background: var(--itt-dark); color: #fff; }
 
 .coeur {
   position: absolute;
-  top: 8px;
-  right: 8px;
+  z-index: 2;
+  top: 18px;
+  right: 18px;
+  display: grid;
+  place-items: center;
   width: 36px;
   height: 36px;
   border-radius: 50%;
   border: none;
-  background: rgba(255, 255, 255, 0.9);
-  color: var(--itt-muted);
-  font-size: 1.2rem;
-  line-height: 1;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(17, 20, 24, 0.1);
+  color: var(--itt-dark);
+  transition: transform 0.2s, color 0.2s;
+
+  svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+
+  &:hover { transform: scale(1.08); }
 
   &.actif {
     color: var(--itt-status-cancelled);
+    svg { fill: currentColor; }
   }
 }
 
 .infos {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: 6px;
-  padding: 14px;
+  gap: 4px;
+  padding: 12px 6px 4px;
 }
 
 .marque {
-  font-size: 0.78rem;
-  color: var(--itt-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--itt-green);
   text-transform: uppercase;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.06em;
 }
 
 .nom {
-  font-weight: 600;
+  font-weight: 700;
+  font-size: 0.95rem;
   line-height: 1.3;
   min-height: 2.6em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+
+  &:hover { color: var(--itt-green); }
+}
+
+.stock {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--itt-status-paid);
+
+  &::before { content: '● '; font-size: 0.6rem; vertical-align: 2px; }
+  &.rupture { color: var(--itt-status-cancelled); }
 }
 
 .prix-ligne {
   display: flex;
   align-items: baseline;
-  gap: 8px;
-  margin-top: 2px;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  margin-top: auto;
+  padding-top: 4px;
 }
 
 .prix {
   font-weight: 800;
-  color: var(--itt-green);
+  font-size: 1.08rem;
+  color: var(--itt-dark);
 }
 
 .prix-barre {
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   color: var(--itt-muted);
   text-decoration: line-through;
 }
 
 .ajouter {
-  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
   width: 100%;
-  padding: 10px;
-  font-size: 0.9rem;
+  padding: 10px 8px;
+  border: none;
+  border-radius: 10px;
+  background: var(--itt-green);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.86rem;
+  transition: background 0.2s;
 
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
+  svg { width: 17px; height: 17px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  &:hover:not(:disabled) { background: var(--itt-green-dark); }
+  &.ok { background: var(--itt-dark); }
+
+  &:disabled { background: #c9d1cd; cursor: not-allowed; }
 }
 
 /* Mobile : cartes plus compactes (2 par ligne) */
 @media (max-width: 560px) {
-  .infos { padding: 10px; gap: 4px; }
-  .nom { font-size: 0.85rem; }
-  .prix { font-size: 0.95rem; }
-  .prix-ligne { flex-wrap: wrap; gap: 2px 6px; }
-  .prix-barre { font-size: 0.75rem; }
-  .ajouter { padding: 8px 6px; font-size: 0.78rem; }
-  .remise { font-size: 0.7rem; padding: 2px 8px; }
-  .coeur { width: 30px; height: 30px; font-size: 1rem; }
+  .carte { padding: 6px; border-radius: 14px; }
+  .infos { padding: 8px 4px 2px; }
+  .nom { font-size: 0.82rem; }
+  .prix { font-size: 0.92rem; }
+  .prix-barre { font-size: 0.72rem; }
+  .ajouter { padding: 8px 4px; font-size: 0.74rem; gap: 4px; svg { width: 14px; height: 14px; } }
+  .remise, .badge { font-size: 0.66rem; padding: 2px 8px; top: 8px; left: 8px; }
+  .coeur { width: 30px; height: 30px; top: 12px; right: 12px; svg { width: 15px; height: 15px; } }
 }

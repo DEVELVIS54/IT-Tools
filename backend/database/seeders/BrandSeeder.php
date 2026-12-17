@@ -6,13 +6,14 @@ use App\Models\Brand;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
-/** Marques fictives (cahier des charges, section 17). */
+/** Marques du catalogue de démonstration (voir database/data/catalogue-vitrine.php). */
 class BrandSeeder extends Seeder
 {
     public function run(): void
     {
-        foreach (['Novatek', 'Kyron', 'Voltis', 'Pixelis', 'Lumio', 'Orbix', 'Sahel Tech', 'Zenkey'] as $name) {
-            Brand::query()->create(['name' => $name, 'slug' => Str::slug($name)]);
+        $catalogue = require database_path('data/catalogue-vitrine.php');
+        foreach (array_unique(array_column($catalogue, 'marque')) as $name) {
+            Brand::query()->firstOrCreate(['name' => $name], ['slug' => Str::slug($name)]);
         }
     }
 }
