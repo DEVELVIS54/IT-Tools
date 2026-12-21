@@ -28,16 +28,28 @@ class FedaPayGateway implements PaymentGateway
     public function createTransaction(Order $order): PaymentIntent
     {
         $customer = $order->user;
+        $client = [
+            'firstname' => $customer->first_name,
+            'lastname' => $customer->last_name,
+            'email' => $customer->email,
+        ];
+
+        // En sandbox, le seul opérateur est « Momo Test » et ses numéros de
+        // succès sont béninois : on pré-remplit la page FedaPay avec ce numéro,
+        // sinon elle choisit un autre pays et la transaction échoue.
+        if (config('fedapay.environment') === 'sandbox' && config('fedapay.test_phone')) {
+            $client['phone_number'] = [
+                'number' => (string) config('fedapay.test_phone'),
+                'country' => (string) config('fedapay.test_country'),
+            ];
+        }
+
         $transaction = Transaction::create([
             'description' => 'Commande '.$order->reference,
             'amount' => (int) $order->total,
             'currency' => ['iso' => config('fedapay.currency', 'XOF')],
             'callback_url' => rtrim((string) config('ittools.frontend_url'), '/').'/paiement/retour?order='.$order->id,
-            'customer' => [
-                'firstname' => $customer->first_name,
-                'lastname' => $customer->last_name,
-                'email' => $customer->email,
-            ],
+            'customer' => $client,
         ]);
 
         $token = $transaction->generateToken();
