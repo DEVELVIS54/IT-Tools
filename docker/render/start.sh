@@ -13,6 +13,9 @@ if [ "${SEED_ON_FIRST_BOOT:-true}" = "true" ]; then
     fi
 fi
 
+# Neutralise un admin qui aurait encore le mot de passe par defaut du depot public
+php artisan admin:secure-default || true
+
 php artisan config:cache
 php artisan route:cache
 php artisan event:cache || true

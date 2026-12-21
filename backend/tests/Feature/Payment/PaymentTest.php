@@ -15,6 +15,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use App\Contracts\PaymentGateway;
 use App\Services\Payment\FakePaymentGateway;
+use App\Services\Payment\FedaPayGateway;
 use Tests\TestCase;
 
 class PaymentTest extends TestCase
@@ -207,5 +208,105 @@ class PaymentTest extends TestCase
 
         $this->getJson("/api/v1/orders/{$order->id}/payment-status")
             ->assertJsonPath('data.payment_status', 'pending');
+    }
+
+    /* ---------- Webhook FedaPay : signature et revérification ---------- */
+
+    /** Passerelle FedaPay réelle, sauf verify() qui répond sans appeler l'API. */
+    private function fedapayReel(string $statutChezFedapay): void
+    {
+        config(['fedapay.secret_key' => 'sk_sandbox_test']);
+        $this->app->instance(PaymentGateway::class, new class($statutChezFedapay) extends FedaPayGateway
+        {
+            public function __construct(private readonly string $status)
+            {
+                parent::__construct();
+            }
+
+            public function verify(string $transactionId): string
+            {
+                return $this->status;
+            }
+        });
+    }
+
+    private function envoyerWebhookSigne(string $secret, string $status = 'approved')
+    {
+        $payload = json_encode(['name' => 'transaction.'.$status, 'entity' => ['id' => 123456, 'status' => $status]]);
+        $timestamp = time();
+        $signature = hash_hmac('sha256', "{$timestamp}.{$payload}", $secret);
+
+        return $this->call('POST', '/api/v1/webhooks/fedapay', [], [], [], [
+            'CONTENT_TYPE' => 'application/json',
+            'HTTP_ACCEPT' => 'application/json',
+            'HTTP_X_FEDAPAY_SIGNATURE' => "t={$timestamp},s={$signature}",
+        ], $payload);
+    }
+
+    public function test_webhook_refuse_quand_le_secret_n_est_pas_configure(): void
+    {
+        config(['fedapay.webhook_secret' => '']);
+        $this->fedapayReel('approved');
+        $order = $this->makeOrder(User::factory()->create());
+        $this->paiementFedapayEnAttente($order);
+
+        // Signature fabriquée avec une clé vide : c'est l'attaque à bloquer
+        $this->envoyerWebhookSigne('')->assertStatus(400);
+
+        $this->assertSame(OrderStatus::EnAttente, $order->fresh()->status);
+    }
+
+    public function test_webhook_mal_signe_est_refuse(): void
+    {
+        config(['fedapay.webhook_secret' => 'wh_sandbox_secret']);
+        $this->fedapayReel('approved');
+        $order = $this->makeOrder(User::factory()->create());
+        $this->paiementFedapayEnAttente($order);
+
+        $this->envoyerWebhookSigne('mauvais_secret')->assertStatus(400);
+
+        $this->assertSame(OrderStatus::EnAttente, $order->fresh()->status);
+    }
+
+    public function test_webhook_signe_mais_statut_reverifie_chez_fedapay(): void
+    {
+        config(['fedapay.webhook_secret' => 'wh_sandbox_secret']);
+        $this->fedapayReel('declined');
+        $order = $this->makeOrder(User::factory()->create());
+        $this->paiementFedapayEnAttente($order);
+
+        // Le message dit « approved » mais FedaPay répond « declined »
+        $this->envoyerWebhookSigne('wh_sandbox_secret', 'approved')->assertOk();
+
+        $this->assertSame(OrderStatus::EnAttente, $order->fresh()->status);
+    }
+
+    public function test_webhook_signe_et_confirme_passe_la_commande_en_payee(): void
+    {
+        Notification::fake();
+        config(['fedapay.webhook_secret' => 'wh_sandbox_secret']);
+        $this->fedapayReel('approved');
+        $order = $this->makeOrder(User::factory()->create());
+        $this->paiementFedapayEnAttente($order);
+
+        $this->envoyerWebhookSigne('wh_sandbox_secret')->assertOk();
+
+        $this->assertSame(OrderStatus::Payee, $order->fresh()->status);
+    }
+
+    public function test_passerelle_simulee_inactive_en_production(): void
+    {
+        $user = User::factory()->create();
+        $order = $this->makeOrder($user);
+        $txId = $this->actingAs($user, 'web')->postJson("/api/v1/orders/{$order->id}/pay")->json('data.transaction_id');
+
+        $this->app['env'] = 'production';
+
+        $this->postJson('/api/v1/webhooks/fedapay', ['transaction_id' => $txId, 'status' => 'approved'])
+            ->assertStatus(400);
+        $this->assertSame(OrderStatus::EnAttente, $order->fresh()->status);
+
+        $autre = $this->makeOrder($user);
+        $this->postJson("/api/v1/orders/{$autre->id}/pay")->assertStatus(503);
     }
 }
