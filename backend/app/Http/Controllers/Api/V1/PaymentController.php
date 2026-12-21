@@ -36,7 +36,10 @@ class PaymentController extends Controller
     {
         abort_unless($order->user_id === $request->user()->id, 403, 'Cette commande ne vous appartient pas.');
 
-        $order->load('payment');
+        if ($order->payment) {
+            $this->payments->refresh($order->payment);
+            $order->refresh()->load('payment');
+        }
 
         return ApiResponse::success([
             'order_status' => $order->status->value,

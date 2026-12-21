@@ -30,7 +30,7 @@ class FedaPayGateway implements PaymentGateway
         $customer = $order->user;
         $transaction = Transaction::create([
             'description' => 'Commande '.$order->reference,
-            'amount' => $order->total,
+            'amount' => (int) $order->total,
             'currency' => ['iso' => config('fedapay.currency', 'XOF')],
             'callback_url' => rtrim((string) config('ittools.frontend_url'), '/').'/paiement/retour?order='.$order->id,
             'customer' => [

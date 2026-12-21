@@ -18,7 +18,9 @@ export class PaiementRetour implements OnInit, OnDestroy {
   private timer?: ReturnType<typeof setTimeout>;
 
   ngOnInit(): void {
-    this.orderId = Number(this.route.snapshot.queryParamMap.get('order'));
+    // parseInt et non Number : FedaPay ajoute ?id=…&status=… au lien de retour,
+    // ce qui peut donner « order=12?id=345 ».
+    this.orderId = parseInt(this.route.snapshot.queryParamMap.get('order') ?? '', 10) || 0;
     if (this.orderId) {
       this.verifier();
     }
