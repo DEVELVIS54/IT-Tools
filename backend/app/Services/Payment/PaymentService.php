@@ -32,6 +32,12 @@ class PaymentService
     {
         $payment = $order->payment;
 
+        // Une tentative échouée chez FedaPay doit laisser place à une nouvelle transaction
+        if ($payment) {
+            $this->refresh($payment);
+            $payment->refresh();
+        }
+
         if ($payment && $payment->fedapay_transaction_id && $payment->status === PaymentStatus::Pending) {
             return $payment;
         }
