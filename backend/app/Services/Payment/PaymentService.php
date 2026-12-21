@@ -19,12 +19,8 @@ use Illuminate\Support\Facades\Log;
  */
 class PaymentService
 {
-    private readonly PaymentGateway $gateway;
-
-    public function __construct()
-    {
-        $this->gateway = PaymentGatewayFactory::make();
-    }
+    /** Passerelle fournie par PaymentServiceProvider (fedapay ou fake selon .env). */
+    public function __construct(private readonly PaymentGateway $gateway) {}
 
     /** Valide et decode un webhook via la passerelle. */
     public function parseWebhook(Request $request): ?array
@@ -60,6 +56,30 @@ class PaymentService
     public function paymentUrl(Payment $payment): ?string
     {
         return $payment->payload['payment_url'] ?? null;
+    }
+
+    /**
+     * Interroge FedaPay quand le paiement est encore « pending » : au retour
+     * du client, on n'attend pas le webhook (qui n'arrive jamais en local et
+     * peut avoir du retard en ligne). Sans effet avec la passerelle simulée.
+     */
+    public function refresh(Payment $payment): void
+    {
+        if ($payment->provider !== 'fedapay'
+            || $payment->status !== PaymentStatus::Pending
+            || ! $payment->fedapay_transaction_id) {
+            return;
+        }
+
+        try {
+            $status = $this->gateway->verify($payment->fedapay_transaction_id);
+        } catch (\Throwable $e) {
+            Log::warning('payment.verify_failed', ['tx' => $payment->fedapay_transaction_id, 'message' => $e->getMessage()]);
+
+            return;
+        }
+
+        $this->applyStatus($payment->fedapay_transaction_id, $status);
     }
 
     public function applyStatus(string $transactionId, string $providerStatus): void

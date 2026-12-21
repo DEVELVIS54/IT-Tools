@@ -13,6 +13,8 @@ use App\Models\User;
 use App\Notifications\PaymentConfirmedNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
+use App\Contracts\PaymentGateway;
+use App\Services\Payment\FakePaymentGateway;
 use Tests\TestCase;
 
 class PaymentTest extends TestCase
@@ -140,5 +142,70 @@ class PaymentTest extends TestCase
 
         $this->assertSame(OrderStatus::Annulee, $order->fresh()->status);
         $this->assertSame($stockAvant + 1, $product->fresh()->stock);
+    }
+
+    /** Passerelle FedaPay simulée : verify() renvoie le statut voulu. */
+    private function fedapayRepondant(string $status): void
+    {
+        $this->app->instance(PaymentGateway::class, new class($status) extends FakePaymentGateway
+        {
+            public int $appels = 0;
+
+            public function __construct(private readonly string $status) {}
+
+            public function verify(string $transactionId): string
+            {
+                $this->appels++;
+
+                return $this->status;
+            }
+        });
+    }
+
+    private function paiementFedapayEnAttente(Order $order): Payment
+    {
+        return Payment::create([
+            'order_id' => $order->id, 'provider' => 'fedapay', 'fedapay_transaction_id' => '123456',
+            'amount' => $order->total, 'currency' => 'XOF', 'status' => PaymentStatus::Pending,
+        ]);
+    }
+
+    public function test_retour_client_verifie_fedapay_sans_attendre_le_webhook(): void
+    {
+        Notification::fake();
+        $this->fedapayRepondant('approved');
+        $user = User::factory()->create();
+        $order = $this->makeOrder($user);
+        $this->paiementFedapayEnAttente($order);
+
+        $this->actingAs($user, 'web')->getJson("/api/v1/orders/{$order->id}/payment-status")
+            ->assertOk()
+            ->assertJsonPath('data.order_status', 'payee')
+            ->assertJsonPath('data.payment_status', 'approved');
+
+        Notification::assertSentTo($user, PaymentConfirmedNotification::class);
+    }
+
+    public function test_retour_client_paiement_refuse_chez_fedapay(): void
+    {
+        $this->fedapayRepondant('declined');
+        $user = User::factory()->create();
+        $order = $this->makeOrder($user);
+        $this->paiementFedapayEnAttente($order);
+
+        $this->actingAs($user, 'web')->getJson("/api/v1/orders/{$order->id}/payment-status")
+            ->assertOk()
+            ->assertJsonPath('data.order_status', 'en_attente')
+            ->assertJsonPath('data.payment_status', 'declined');
+    }
+
+    public function test_statut_simule_ne_s_approuve_pas_tout_seul(): void
+    {
+        $user = User::factory()->create();
+        $order = $this->makeOrder($user);
+        $this->actingAs($user, 'web')->postJson("/api/v1/orders/{$order->id}/pay")->assertOk();
+
+        $this->getJson("/api/v1/orders/{$order->id}/payment-status")
+            ->assertJsonPath('data.payment_status', 'pending');
     }
 }

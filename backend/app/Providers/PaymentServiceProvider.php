@@ -3,8 +3,7 @@
 namespace App\Providers;
 
 use App\Contracts\PaymentGateway;
-use App\Services\Payment\FakePaymentGateway;
-use App\Services\Payment\FedaPayGateway;
+use App\Services\Payment\PaymentGatewayFactory;
 use Illuminate\Support\ServiceProvider;
 
 class PaymentServiceProvider extends ServiceProvider
@@ -12,11 +11,7 @@ class PaymentServiceProvider extends ServiceProvider
     public function register(): void
     {
         // Choix de la passerelle selon la configuration (fedapay ou fake)
-        $this->app->bind(PaymentGateway::class, function () {
-            return config('fedapay.driver') === 'fedapay'
-                ? new FedaPayGateway
-                : new FakePaymentGateway;
-        });
+        $this->app->bind(PaymentGateway::class, fn () => PaymentGatewayFactory::make());
     }
 
     public function boot(): void
