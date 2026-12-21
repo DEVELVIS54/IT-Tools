@@ -69,6 +69,14 @@ class FedaPayGateway implements PaymentGateway
         $secret = (string) config('fedapay.webhook_secret');
         $signature = $request->header('X-FEDAPAY-SIGNATURE', '');
 
+        // Sans secret, une signature calculée avec une clé vide serait acceptée :
+        // n'importe qui pourrait alors fabriquer un faux « approved ».
+        if ($secret === '') {
+            Log::error('fedapay.webhook_secret_missing');
+
+            return null;
+        }
+
         try {
             $event = Webhook::constructEvent($request->getContent(), $signature, $secret);
         } catch (\Throwable $e) {
@@ -82,6 +90,10 @@ class FedaPayGateway implements PaymentGateway
             throw new RuntimeException('Webhook FedaPay sans entité de transaction.');
         }
 
-        return ['transaction_id' => (string) $entity->id, 'status' => (string) $entity->status];
+        // On ne croit pas le statut du message : on le redemande à FedaPay.
+        // Une erreur réseau remonte en 500 et FedaPay renverra le webhook.
+        $transactionId = (string) $entity->id;
+
+        return ['transaction_id' => $transactionId, 'status' => $this->verify($transactionId)];
     }
 }

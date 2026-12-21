@@ -16,6 +16,10 @@ class FakePaymentGateway implements PaymentGateway
 {
     public function createTransaction(Order $order): PaymentIntent
     {
+        // En ligne, sans clé FedaPay, on refuse plutôt que d'offrir un paiement
+        // simulé que n'importe qui pourrait valider.
+        abort_if(app()->isProduction(), 503, 'Le paiement en ligne est momentanément indisponible.');
+
         $txId = 'FAKE-'.Str::upper(Str::random(12));
         $url = rtrim((string) config('ittools.frontend_url'), '/')
             ."/paiement/simulation?order={$order->id}&tx={$txId}";
@@ -28,9 +32,13 @@ class FakePaymentGateway implements PaymentGateway
         return 'approved';
     }
 
-    /** En simulation, le webhook n'est pas signé : on fait confiance au corps JSON. */
+    /** En simulation (jamais en production), le webhook n'est pas signé : on fait confiance au corps JSON. */
     public function parseWebhook(Request $request): ?array
     {
+        if (app()->isProduction()) {
+            return null;
+        }
+
         $txId = $request->input('transaction_id');
         $status = $request->input('status', 'approved');
         if (! $txId) {
