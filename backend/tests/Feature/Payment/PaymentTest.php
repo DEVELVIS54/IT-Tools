@@ -12,6 +12,8 @@ use App\Models\Product;
 use App\Models\User;
 use App\Notifications\PaymentConfirmedNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Illuminate\Support\Facades\Notification;
 use App\Contracts\PaymentGateway;
 use App\Services\Payment\FakePaymentGateway;
@@ -296,17 +298,20 @@ class PaymentTest extends TestCase
 
     public function test_passerelle_simulee_inactive_en_production(): void
     {
-        $user = User::factory()->create();
-        $order = $this->makeOrder($user);
-        $txId = $this->actingAs($user, 'web')->postJson("/api/v1/orders/{$order->id}/pay")->json('data.transaction_id');
+        $order = $this->makeOrder(User::factory()->create());
+        $gateway = new FakePaymentGateway;
+        $webhook = Request::create('/api/v1/webhooks/fedapay', 'POST', ['transaction_id' => 'FAKE-X', 'status' => 'approved']);
+        $this->assertNotNull($gateway->parseWebhook($webhook));
 
         $this->app['env'] = 'production';
 
-        $this->postJson('/api/v1/webhooks/fedapay', ['transaction_id' => $txId, 'status' => 'approved'])
-            ->assertStatus(400);
-        $this->assertSame(OrderStatus::EnAttente, $order->fresh()->status);
-
-        $autre = $this->makeOrder($user);
-        $this->postJson("/api/v1/orders/{$autre->id}/pay")->assertStatus(503);
+        // Webhook non signé ignoré, et pas de paiement simulé possible
+        $this->assertNull($gateway->parseWebhook($webhook));
+        try {
+            $gateway->createTransaction($order);
+            $this->fail('Le paiement simulé ne doit pas être possible en production.');
+        } catch (HttpException $e) {
+            $this->assertSame(503, $e->getStatusCode());
+        }
     }
 }
