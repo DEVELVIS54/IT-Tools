@@ -5,6 +5,8 @@ namespace Tests\Feature\Shop;
 use App\Models\Address;
 use App\Models\PromoCode;
 use App\Models\User;
+use App\Services\Order\OrderService;
+use App\Enums\OrderStatus;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 class OrderTest extends ShopTestCase
@@ -171,5 +173,37 @@ class OrderTest extends ShopTestCase
         $this->actingAs($user, 'web')->postJson('/api/v1/orders', [
             'address' => ['full_name' => 'Awa', 'phone' => 'pas un numéro', 'city' => 'Ouagadougou'],
         ])->assertUnprocessable()->assertJsonValidationErrors(['address.phone']);
+    }
+
+    public function test_commande_refusee_sans_email_verifie(): void
+    {
+        $user = User::factory()->unverified()->create();
+        $product = $this->makeProduct(['stock' => 5]);
+        $this->remplirPanier($user, $product->id, 1);
+
+        $this->actingAs($user, 'web')->postJson('/api/v1/orders', [
+            'address' => ['full_name' => 'Awa', 'phone' => '+226 70 12 34 56', 'city' => 'Ouagadougou'],
+        ])->assertForbidden();
+
+        $this->assertSame(5, $product->fresh()->stock);
+    }
+
+    public function test_nombre_de_commandes_impayees_limite(): void
+    {
+        [$user, $address] = $this->userWithAddress();
+        $product = $this->makeProduct(['stock' => 10]);
+
+        for ($i = 0; $i < OrderService::MAX_PENDING_ORDERS; $i++) {
+            $this->remplirPanier($user, $product->id, 1);
+            $this->postJson('/api/v1/orders', ['address_id' => $address->id])->assertCreated();
+        }
+
+        $this->remplirPanier($user, $product->id, 1);
+        $this->postJson('/api/v1/orders', ['address_id' => $address->id])->assertUnprocessable();
+        $this->assertSame(10 - OrderService::MAX_PENDING_ORDERS, $product->fresh()->stock);
+
+        // Une commande payée libère une place
+        $user->orders()->first()->update(['status' => OrderStatus::Payee]);
+        $this->postJson('/api/v1/orders', ['address_id' => $address->id])->assertCreated();
     }
 }

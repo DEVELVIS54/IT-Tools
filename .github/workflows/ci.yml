@@ -1,6 +1,6 @@
 # =====================================================================
 #  CI IT Tools : tests backend (PostgreSQL + MongoDB) et frontend.
-#  Render ne deploie (autoDeployTrigger: checksPass) que si ces deux
+#  Render ne deploie (autoDeployTrigger: checksPass) que si ces trois
 #  jobs reussissent sur le commit de la branche main.
 # =====================================================================
 name: CI
@@ -104,3 +104,41 @@ jobs:
       # Meme build que sur Render (cles Pusher factices : on verifie seulement que ca compile)
       - name: Build (configuration Render)
         run: npx ng build --configuration render
+
+  # Construit l'image deployee par Render et verifie qu'elle demarre et repond
+  image:
+    name: Image Render (Docker)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: it_tools
+          POSTGRES_USER: it_tools
+          POSTGRES_PASSWORD: it_tools_secret
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U it_tools -d it_tools"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      mongodb:
+        image: mongo:8.0
+        ports: ["27017:27017"]
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/render/Dockerfile
+          tags: it-tools:ci
+          load: true
+          build-args: |
+            PUSHER_APP_KEY=ci
+            PUSHER_APP_CLUSTER=eu
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Demarrage et verification
+        run: bash docker/render/smoke-test.sh it-tools:ci

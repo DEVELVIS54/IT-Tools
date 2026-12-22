@@ -65,14 +65,14 @@ Route::prefix('v1')->group(function () {
 
         Route::get('/email/verify/{id}/{hash}', VerifyEmailController::class)
             ->whereNumber('id')
-            ->middleware(['signed', 'throttle:6,1'])
+            ->middleware(['signed', 'throttle:verification'])
             ->name('verification.verify');
 
         Route::middleware(['auth:sanctum', 'not.blocked'])->group(function () {
             Route::get('/me', [AuthController::class, 'me']);
             Route::post('/logout', [AuthController::class, 'logout']);
             Route::post('/email/verification-notification', [AuthController::class, 'resendVerification'])
-                ->middleware('throttle:6,1');
+                ->middleware('throttle:verification');
         });
     });
 
@@ -112,12 +112,12 @@ Route::prefix('v1')->group(function () {
         Route::delete('/addresses/{address}', [AddressController::class, 'destroy'])->whereNumber('address');
 
         // Profil
-        Route::put('/profile', [ProfileController::class, 'update']);
-        Route::put('/profile/password', [ProfileController::class, 'updatePassword']);
+        Route::put('/profile', [ProfileController::class, 'update'])->middleware('throttle:profile');
+        Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->middleware('throttle:profile');
 
         // Commandes
         Route::get('/orders', [OrderController::class, 'index']);
-        Route::post('/orders', [OrderController::class, 'store']);
+        Route::post('/orders', [OrderController::class, 'store'])->middleware('throttle:orders');
         Route::get('/orders/{order}', [OrderController::class, 'show'])->whereNumber('order');
         Route::post('/cart/promo', [OrderController::class, 'checkPromo']);
 

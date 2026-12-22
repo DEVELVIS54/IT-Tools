@@ -6,22 +6,35 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Shop\UpdatePasswordRequest;
 use App\Http\Requests\Shop\UpdateProfileRequest;
 use App\Http\Resources\UserResource;
+use App\Notifications\EmailChangedNotification;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 
 class ProfileController extends Controller
 {
     public function update(UpdateProfileRequest $request): JsonResponse
     {
         $user = $request->user();
-        $data = $request->validated();
+        $data = $request->safe()->except('current_password');
+        $oldEmail = $user->email;
+        $emailChanged = $data['email'] !== $oldEmail;
 
-        // Si l'e-mail change, il doit être revérifié
-        if ($data['email'] !== $user->email) {
-            $data['email_verified_at'] = null;
+        $user->fill($data);
+        if ($emailChanged) {
+            // Affectation directe : email_verified_at n'est pas dans $fillable,
+            // update() l'ignorait et la nouvelle adresse restait « vérifiée ».
+            $user->email_verified_at = null;
         }
-        $user->update($data);
+        $user->save();
+
+        if ($emailChanged) {
+            // L'adresse est déjà changée : un e-mail en échec ne doit pas renvoyer d'erreur
+            rescue(fn () => $user->sendEmailVerificationNotification());
+            rescue(fn () => Notification::route('mail', $oldEmail)
+                ->notify(new EmailChangedNotification($user->first_name, $user->email)));
+        }
 
         return ApiResponse::success(new UserResource($user->refresh()), 'Profil mis à jour.');
     }

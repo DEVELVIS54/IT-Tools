@@ -22,4 +22,6 @@ php artisan event:cache || true
 php artisan view:cache || true
 
 echo "[start] Demarrage sur le port ${PORT}."
-exec php artisan serve --host=0.0.0.0 --port="${PORT}"
+# Les commandes ci-dessus tournent en root ; Apache sert le site en www-data
+chown -R www-data:www-data storage bootstrap/cache
+exec apache2-foreground

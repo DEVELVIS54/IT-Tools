@@ -20,6 +20,9 @@ use RuntimeException;
  */
 class OrderService
 {
+    /** Une commande impayée réserve du stock 30 min : on en limite le nombre par client. */
+    public const MAX_PENDING_ORDERS = 3;
+
     /**
      * @throws StockException|RuntimeException
      */
@@ -35,6 +38,12 @@ class OrderService
         $freeThreshold = (int) Setting::get('shipping.free_threshold', 0);
 
         $order = DB::transaction(function () use ($user, $cart, $productIds, $shippingSnapshot, $promo, $shippingFee, $freeThreshold) {
+            // Verrou sur le client : des requêtes simultanées ne contournent pas la limite
+            User::whereKey($user->id)->lockForUpdate()->first();
+            if ($user->orders()->where('status', OrderStatus::EnAttente)->count() >= self::MAX_PENDING_ORDERS) {
+                throw new RuntimeException('Vous avez déjà '.self::MAX_PENDING_ORDERS.' commandes en attente de paiement. Payez-les, ou réessayez après leur annulation automatique (30 minutes).');
+            }
+
             // Verrou : empêche deux clients d'acheter le dernier exemplaire en même temps
             $products = \App\Models\Product::whereIn('id', $productIds)->lockForUpdate()->get()->keyBy('id');
 
