@@ -34,7 +34,13 @@ export class MonCompte implements OnInit {
     last_name: ['', Validators.required],
     email: ['', [Validators.required, Validators.email]],
     phone: ['', [Validators.maxLength(30), Validators.pattern(/^[0-9+\s().-]{6,30}$/)]],
+    current_password: [''],
   });
+
+  /** Changer d'e-mail exige le mot de passe actuel (vérifié par le serveur). */
+  protected emailModifie(): boolean {
+    return this.profil.controls.email.value !== this.auth.user()?.email;
+  }
 
   protected readonly motDePasse = this.fb.group({
     current_password: ['', Validators.required],
@@ -60,15 +66,21 @@ export class MonCompte implements OnInit {
     }
     this.profilMsg.set('');
     this.profilErr.set('');
-    this.compte.updateProfile(this.profil.getRawValue()).subscribe({
+    const { current_password, ...donnees } = this.profil.getRawValue();
+    const emailModifie = this.emailModifie();
+    if (emailModifie && !current_password) {
+      this.profilErr.set("Saisissez votre mot de passe actuel pour changer d'adresse e-mail.");
+      return;
+    }
+    this.compte.updateProfile(emailModifie ? { ...donnees, current_password } : donnees).subscribe({
       next: (user) => {
         // Bug corrigé : l'utilisateur en mémoire n'était jamais rafraîchi, le numéro
         // semblait donc « non enregistré » en revenant sur la page.
         this.auth.refreshUser(user);
-        this.profil.patchValue({ first_name: user.first_name, last_name: user.last_name, email: user.email, phone: user.phone ?? '' });
-        this.profilMsg.set('Profil mis à jour.');
+        this.profil.patchValue({ first_name: user.first_name, last_name: user.last_name, email: user.email, phone: user.phone ?? '', current_password: '' });
+        this.profilMsg.set(emailModifie ? 'Profil mis à jour. Confirmez votre nouvelle adresse e-mail.' : 'Profil mis à jour.');
       },
-      error: (e) => this.profilErr.set(extractApiError(e).message),
+      error: (e) => this.profilErr.set(this.premiereErreur(e)),
     });
   }
 
@@ -85,8 +97,14 @@ export class MonCompte implements OnInit {
         this.mdpMsg.set(msg || 'Mot de passe modifié.');
         this.motDePasse.reset();
       },
-      error: (e) => this.mdpErr.set(extractApiError(e).message),
+      error: (e) => this.mdpErr.set(this.premiereErreur(e)),
     });
+  }
+
+  /** Message précis du champ en erreur, sinon le message général. */
+  private premiereErreur(e: unknown): string {
+    const { message, fields } = extractApiError(e);
+    return Object.values(fields)[0] ?? message;
   }
 
   renvoyerVerification(): void {

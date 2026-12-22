@@ -18,7 +18,7 @@ RUN sed -i "s/__PUSHER_APP_KEY__/${PUSHER_APP_KEY}/; s/__PUSHER_APP_CLUSTER__/${
     && npx ng build --configuration render
 
 # --- 2. Image PHP / Laravel -----------------------------------------
-FROM php:8.4-cli-bookworm
+FROM php:8.4-apache-bookworm
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
         git unzip libzip-dev libicu-dev libpq-dev libssl-dev pkg-config \
@@ -43,10 +43,13 @@ RUN composer install --no-dev --optimize-autoloader --no-interaction --no-progre
 COPY --from=front /app/dist/it-tools-front/browser/ /var/www/html/public/
 RUN mv public/index.html public/app.html
 
+COPY docker/render/apache.conf /etc/apache2/sites-available/000-default.conf
+RUN a2enmod rewrite headers && : > /etc/apache2/ports.conf
+
 COPY docker/render/start.sh /usr/local/bin/start.sh
 RUN chmod +x /usr/local/bin/start.sh
 
 # Render fournit le port dans $PORT
-ENV PORT=10000 PHP_CLI_SERVER_WORKERS=4
+ENV PORT=10000
 EXPOSE 10000
 CMD ["/usr/local/bin/start.sh"]

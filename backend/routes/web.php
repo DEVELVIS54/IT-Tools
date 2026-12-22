@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -12,6 +13,9 @@ Route::get('/{chemin?}', function () {
     $spa = public_path('app.html');
 
     return is_file($spa)
-        ? response()->file($spa, ['Cache-Control' => 'no-store'])
+        ? response()->file($spa, [
+            'Cache-Control' => 'no-store',
+            'Content-Security-Policy' => SecurityHeaders::CSP,
+        ])
         : view('welcome');
 })->where('chemin', '^(?!api/|sanctum/|broadcasting/|storage/|up$).*');

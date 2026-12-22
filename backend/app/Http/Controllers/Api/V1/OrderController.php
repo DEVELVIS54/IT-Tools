@@ -69,6 +69,10 @@ class OrderController extends Controller
     public function store(CheckoutRequest $request): JsonResponse
     {
         $user = $request->user();
+
+        // Une commande réserve du stock : pas de commande depuis un compte jetable
+        abort_unless($user->hasVerifiedEmail(), 403, 'Confirmez votre adresse e-mail avant de commander (Mon compte > Profil > Renvoyer l\'e-mail).');
+
         $key = $request->header('Idempotency-Key');
         $hash = hash('sha256', $request->getContent() ?: '{}');
 

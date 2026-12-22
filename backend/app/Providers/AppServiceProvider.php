@@ -41,6 +41,13 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('register', fn (Request $request) => Limit::perMinute(5)->by($request->ip()));
 
+        // Limiteurs nommés : « throttle:10,1 » partagerait son compteur avec les autres
+        // routes du même client (ex. /events), qui serait alors bloqué à tort.
+        $parClient = fn (Request $request) => $request->user()?->id ?: $request->ip();
+        RateLimiter::for('orders', fn (Request $request) => Limit::perMinute(10)->by($parClient($request)));
+        RateLimiter::for('profile', fn (Request $request) => Limit::perMinute(10)->by($parClient($request)));
+        RateLimiter::for('verification', fn (Request $request) => Limit::perMinute(6)->by($parClient($request)));
+
         RateLimiter::for('password', fn (Request $request) => [
             Limit::perMinute(5)->by($request->ip()),
             Limit::perHour(10)->by('pwd|'.mb_strtolower((string) $request->input('email'))),
