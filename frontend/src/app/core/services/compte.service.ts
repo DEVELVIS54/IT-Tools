@@ -36,7 +36,7 @@ export class CompteService {
   }
 
   /* ---- Profil ---- */
-  updateProfile(data: Partial<User>): Observable<User> {
+  updateProfile(data: Partial<User> & { current_password?: string }): Observable<User> {
     return this.http.put<ApiResponse<User>>(`${this.api}/profile`, data).pipe(map((r) => r.data));
   }
 

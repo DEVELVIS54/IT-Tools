@@ -3,6 +3,9 @@
 namespace Tests\Feature\Shop;
 
 use App\Models\User;
+use Illuminate\Support\Facades\Notification;
+use App\Notifications\VerifyEmailNotification;
+use App\Notifications\EmailChangedNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 
@@ -63,5 +66,39 @@ class AccountTest extends ShopTestCase
         ])->assertOk();
 
         $this->assertTrue(Hash::check('Nouveau123', $user->fresh()->password));
+    }
+
+    public function test_changer_d_email_exige_le_mot_de_passe_actuel(): void
+    {
+        Notification::fake();
+        $user = User::factory()->create(['email' => 'ancien@example.com', 'password' => 'Actuel123']);
+        $this->actingAs($user, 'web');
+        $profil = ['first_name' => 'Awa', 'last_name' => 'O', 'email' => 'nouveau@example.com'];
+
+        $this->putJson('/api/v1/profile', $profil)->assertJsonValidationErrors('current_password');
+        $this->putJson('/api/v1/profile', $profil + ['current_password' => 'Faux'])
+            ->assertJsonValidationErrors('current_password');
+        $this->assertSame('ancien@example.com', $user->fresh()->email);
+        Notification::assertNothingSent();
+
+        $this->putJson('/api/v1/profile', $profil + ['current_password' => 'Actuel123'])->assertOk();
+
+        $user = $user->fresh();
+        $this->assertSame('nouveau@example.com', $user->email);
+        $this->assertNull($user->email_verified_at);
+        Notification::assertSentTo($user, VerifyEmailNotification::class);
+        Notification::assertSentOnDemand(EmailChangedNotification::class,
+            fn ($n, $canaux, $dest) => $dest->routes['mail'] === 'ancien@example.com'
+                && ! str_contains(implode(' ', $n->toMail($dest)->introLines), 'nouveau@example.com'));
+    }
+
+    public function test_en_tetes_de_securite_presents(): void
+    {
+        $this->getJson('/api/v1/categories')
+            ->assertHeader('X-Frame-Options', 'DENY')
+            ->assertHeader('X-Content-Type-Options', 'nosniff')
+            ->assertHeaderMissing('Strict-Transport-Security');
+
+        $this->getJson('https://localhost/api/v1/categories')->assertHeader('Strict-Transport-Security');
     }
 }

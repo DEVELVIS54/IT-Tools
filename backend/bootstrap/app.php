@@ -3,6 +3,7 @@
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\EnsureUserIsNotBlocked;
 use App\Http\Middleware\RunScheduleOnRequest;
+use App\Http\Middleware\SecurityHeaders;
 use App\Support\ApiResponse;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
@@ -29,6 +30,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // confiance aux en-tetes X-Forwarded-* pour que Laravel sache que la
         // requete est en https (URLs, cookies securises, Sanctum).
         $middleware->trustProxies(at: '*');
+
+        $middleware->append(SecurityHeaders::class);
 
         // Authentification SPA par cookie (Sanctum) + protection CSRF
         $middleware->statefulApi();
