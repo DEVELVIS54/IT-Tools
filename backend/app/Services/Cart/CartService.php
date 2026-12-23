@@ -4,9 +4,12 @@ namespace App\Services\Cart;
 
 use App\Models\Cart;
 use App\Models\Product;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Throwable;
 
 /**
  * Résout et manipule le panier : panier du client connecté, ou panier invité
@@ -99,21 +102,41 @@ class CartService
         $cart->touch();
     }
 
-    /** Fusionne le panier invité dans le panier du client à la connexion. */
-    public function mergeGuestIntoUser(string $guestToken, int $userId): void
+    /**
+     * Reprend le panier invité du navigateur dans celui du client qui vient de se
+     * connecter ou de s'inscrire. Les quantités s'ajoutent, dans la limite du stock.
+     *
+     * @return bool vrai si le cookie du panier invité peut être effacé
+     */
+    public function mergeGuest(Request $request, User $user): bool
     {
-        $guest = Cart::with('items')->where('guest_token', $guestToken)->first();
-        if (! $guest) {
-            return;
+        $token = $request->cookie(self::COOKIE);
+        if (! Str::isUuid($token)) {
+            return false;
         }
-        $userCart = Cart::firstOrCreate(['user_id' => $userId]);
 
-        foreach ($guest->items as $item) {
-            $product = Product::find($item->product_id);
-            if ($product && $product->is_active) {
-                $this->addItem($userCart, $product, $item->quantity);
-            }
+        try {
+            DB::transaction(function () use ($token, $user): void {
+                // Verrou : deux connexions simultanées ne reprennent pas le panier deux fois
+                $guest = Cart::where('guest_token', $token)->lockForUpdate()->first();
+                if (! $guest) {
+                    return;
+                }
+                $userCart = Cart::firstOrCreate(['user_id' => $user->id]);
+
+                foreach ($guest->items()->with('product')->get() as $item) {
+                    if ($item->product?->is_active) {
+                        $this->addItem($userCart, $item->product, $item->quantity);
+                    }
+                }
+                $guest->delete();
+            });
+        } catch (Throwable $e) {
+            report($e); // un souci de panier ne doit jamais empêcher la connexion
+
+            return false;
         }
-        $guest->delete();
+
+        return true;
     }
 }

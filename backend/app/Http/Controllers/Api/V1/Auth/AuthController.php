@@ -7,6 +7,7 @@ use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
+use App\Services\Cart\CartService;
 use App\Support\ApiResponse;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\JsonResponse;
@@ -16,6 +17,8 @@ use Illuminate\Support\Facades\Log;
 
 class AuthController extends Controller
 {
+    public function __construct(private readonly CartService $carts) {}
+
     public function register(RegisterRequest $request): JsonResponse
     {
         $user = User::query()->create($request->validated());
@@ -29,11 +32,11 @@ class AuthController extends Controller
 
         Log::info('auth.register', ['user_id' => $user->id]);
 
-        return ApiResponse::success(
+        return $this->withGuestCart($request, $user, ApiResponse::success(
             new UserResource($user),
             'Compte créé. Un e-mail de confirmation vous a été envoyé.',
             201
-        );
+        ));
     }
 
     public function login(LoginRequest $request): JsonResponse
@@ -45,7 +48,7 @@ class AuthController extends Controller
             Log::info('auth.admin_login', ['user_id' => $user->id, 'ip' => $request->ip()]);
         }
 
-        return ApiResponse::success(new UserResource($user), 'Connexion réussie.');
+        return $this->withGuestCart($request, $user, ApiResponse::success(new UserResource($user), 'Connexion réussie.'));
     }
 
     public function me(Request $request): JsonResponse
@@ -60,6 +63,16 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         return ApiResponse::success(null, 'Vous êtes déconnecté.');
+    }
+
+    /** Reprend le panier rempli avant la connexion, puis efface son cookie. */
+    private function withGuestCart(Request $request, User $user, JsonResponse $response): JsonResponse
+    {
+        if ($this->carts->mergeGuest($request, $user)) {
+            $response->withoutCookie(CartService::COOKIE);
+        }
+
+        return $response;
     }
 
     public function resendVerification(Request $request): JsonResponse

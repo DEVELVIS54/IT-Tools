@@ -89,6 +89,63 @@ class CartTest extends ShopTestCase
         $this->assertDatabaseCount('carts', 1);
     }
 
+    /** Remplit un panier invité et garde son cookie pour les requêtes suivantes. */
+    private function remplirPanierInvite(array $lignes): void
+    {
+        foreach ($lignes as [$product, $quantity]) {
+            $response = $this->postJson('/api/v1/cart/items', ['product_id' => $product->id, 'quantity' => $quantity])->assertOk();
+            if ($cookie = $response->getCookie('cart_token')) {
+                $this->withCredentials()->withCookie('cart_token', $cookie->getValue());
+            }
+        }
+    }
+
+    public function test_le_panier_invite_est_repris_a_la_connexion(): void
+    {
+        $user = User::factory()->create(['password' => 'Client@12345']);
+        $commun = $this->makeProduct(['stock' => 4]);
+        $nouveau = $this->makeProduct();
+        $retire = $this->makeProduct();
+        Cart::create(['user_id' => $user->id])->items()->create(['product_id' => $commun->id, 'quantity' => 3]);
+
+        $this->remplirPanierInvite([[$commun, 2], [$nouveau, 2], [$retire, 1]]);
+        $retire->update(['is_active' => false]);
+
+        $this->postJson('/api/v1/auth/login', ['email' => $user->email, 'password' => 'Client@12345'])
+            ->assertOk()->assertCookieExpired('cart_token');
+
+        $cart = Cart::sole(); // le panier invité a disparu
+        $this->assertSame($user->id, $cart->user_id);
+        $this->assertEquals(
+            [$commun->id => 4, $nouveau->id => 2], // 3 + 2, limité au stock de 4
+            $cart->items()->orderBy('product_id')->pluck('quantity', 'product_id')->all(),
+        );
+        $this->getJson('/api/v1/cart')->assertOk()->assertJsonPath('data.count', 6);
+    }
+
+    public function test_le_panier_invite_est_repris_a_l_inscription(): void
+    {
+        $this->remplirPanierInvite([[$this->makeProduct(), 2]]);
+
+        $this->postJson('/api/v1/auth/register', [
+            'first_name' => 'Awa', 'last_name' => 'Test', 'email' => 'awa.panier@example.com',
+            'password' => 'Client@12345', 'password_confirmation' => 'Client@12345',
+        ])->assertCreated()->assertCookieExpired('cart_token');
+
+        $this->assertSame(User::where('email', 'awa.panier@example.com')->sole()->id, Cart::sole()->user_id);
+        $this->getJson('/api/v1/cart')->assertOk()->assertJsonPath('data.count', 2);
+    }
+
+    public function test_une_connexion_refusee_garde_le_panier_invite(): void
+    {
+        $user = User::factory()->create(['password' => 'Client@12345']);
+        $this->remplirPanierInvite([[$this->makeProduct(), 2]]);
+
+        $this->postJson('/api/v1/auth/login', ['email' => $user->email, 'password' => 'mauvais'])->assertUnprocessable();
+
+        $this->getJson('/api/v1/cart')->assertOk()->assertJsonPath('data.count', 2);
+    }
+
     public function test_cookie_du_panier_secure_quand_la_session_l_est(): void
     {
         $product = $this->makeProduct();
