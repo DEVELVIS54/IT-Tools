@@ -1,4 +1,4 @@
-import { Component, effect, inject } from '@angular/core';
+import { Component, computed, effect, inject, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map } from 'rxjs/operators';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
@@ -46,9 +46,14 @@ export class App {
   );
 
   constructor() {
-    // Charge le panier et les paramètres publics au démarrage
-    this.cart.load();
     this.settings.load();
+    // Panier au démarrage, puis à chaque connexion ou déconnexion : le serveur y
+    // reprend les articles ajoutés avant la connexion
+    const clientId = computed(() => this.auth.user()?.id ?? null);
+    effect(() => {
+      clientId();
+      untracked(() => this.cart.load());
+    });
     // Charge les favoris dès que le client est connu comme connecté
     effect(() => {
       if (this.auth.isLoggedIn()) {
