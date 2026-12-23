@@ -39,7 +39,18 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('login', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
 
-        RateLimiter::for('register', fn (Request $request) => Limit::perMinute(5)->by($request->ip()));
+        // L'inscription révèle si un e-mail est déjà pris : on empêche de tester une liste
+        RateLimiter::for('register', fn (Request $request) => [
+            Limit::perMinute(5)->by('minute|'.$request->ip()),
+            Limit::perHour(20)->by('heure|'.$request->ip()),
+        ]);
+
+        // Écritures anonymes : les bases gratuites (Neon, Atlas) ont un petit quota
+        RateLimiter::for('cart', fn (Request $request) => Limit::perMinute(30)->by($request->ip()));
+        RateLimiter::for('events', fn (Request $request) => [
+            Limit::perMinute(40)->by('minute|'.$request->ip()),
+            Limit::perDay(3000)->by('jour|'.$request->ip()),
+        ]);
 
         // Limiteurs nommés : « throttle:10,1 » partagerait son compteur avec les autres
         // routes du même client (ex. /events), qui serait alors bloqué à tort.

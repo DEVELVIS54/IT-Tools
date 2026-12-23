@@ -6,6 +6,7 @@ use App\Enums\OrderStatus;
 use App\Models\Category;
 use App\Models\NavigationEvent;
 use App\Models\Product;
+use App\Support\Like;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -114,7 +115,7 @@ class RecommendationService
         }
 
         $products = Product::active()
-            ->whereLike('name', "%{$term}%")
+            ->whereLike('name', Like::contains($term))
             ->limit($limit)
             ->get(['slug', 'name'])
             ->map(fn ($p) => ['slug' => $p->slug, 'name' => $p->name])
@@ -122,7 +123,7 @@ class RecommendationService
 
         $categories = Category::query()
             ->where('is_active', true)
-            ->whereLike('name', "%{$term}%")
+            ->whereLike('name', Like::contains($term))
             ->limit(4)
             ->get(['slug', 'name'])
             ->map(fn ($c) => ['slug' => $c->slug, 'name' => $c->name])

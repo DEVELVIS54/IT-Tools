@@ -9,6 +9,7 @@ use App\Http\Resources\OrderResource;
 use App\Models\Order;
 use App\Services\Order\OrderStatusService;
 use App\Support\ApiResponse;
+use App\Support\Like;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -27,10 +28,10 @@ class AdminOrderController extends Controller
         }
         if ($search = trim((string) $request->query('q', ''))) {
             $query->where(function (Builder $q) use ($search) {
-                $q->whereLike('reference', "%{$search}%")
-                    ->orWhereHas('user', fn (Builder $u) => $u->whereLike('first_name', "%{$search}%")
-                        ->orWhereLike('last_name', "%{$search}%")
-                        ->orWhereLike('email', "%{$search}%"));
+                $q->whereLike('reference', Like::contains($search))
+                    ->orWhereHas('user', fn (Builder $u) => $u->whereLike('first_name', Like::contains($search))
+                        ->orWhereLike('last_name', Like::contains($search))
+                        ->orWhereLike('email', Like::contains($search)));
             });
         }
         if ($from = $request->query('from')) {

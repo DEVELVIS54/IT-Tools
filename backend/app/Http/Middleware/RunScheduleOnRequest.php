@@ -36,5 +36,9 @@ class RunScheduleOnRequest
         if (Cache::add('schedule-on-request', true, self::INTERVAL_SECONDS)) {
             rescue(fn () => Artisan::call('orders:cancel-stale'));
         }
+
+        if (Cache::add('purge-paniers-on-request', true, now()->addDay())) {
+            rescue(fn () => Artisan::call('carts:purge-guests'));
+        }
     }
 }

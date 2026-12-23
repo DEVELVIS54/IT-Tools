@@ -48,7 +48,7 @@ class OrderController extends Controller
     public function checkPromo(Request $request): JsonResponse
     {
         $code = (string) $request->input('code', '');
-        $cart = $this->carts->resolve($request)->load('items.product');
+        $cart = $this->carts->find($request)->load('items.product');
         $subtotal = $cart->items->sum(fn ($i) => $i->quantity * ($i->product->price ?? 0));
 
         $promo = $this->orders->findPromo($code);

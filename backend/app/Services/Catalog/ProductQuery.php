@@ -3,6 +3,7 @@
 namespace App\Services\Catalog;
 
 use App\Models\Product;
+use App\Support\Like;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -46,9 +47,9 @@ class ProductQuery
         // Recherche plein texte simple (nom, description courte, SKU)
         if ($search = trim((string) $request->query('q', ''))) {
             $query->where(function (Builder $q) use ($search) {
-                $q->whereLike('name', "%{$search}%")
-                    ->orWhereLike('short_description', "%{$search}%")
-                    ->orWhereLike('sku', "%{$search}%");
+                $q->whereLike('name', Like::contains($search))
+                    ->orWhereLike('short_description', Like::contains($search))
+                    ->orWhereLike('sku', Like::contains($search));
             });
         }
 

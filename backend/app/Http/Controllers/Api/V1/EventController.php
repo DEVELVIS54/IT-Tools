@@ -22,7 +22,10 @@ class EventController extends Controller
     public function track(TrackEventRequest $request): JsonResponse
     {
         $data = $request->validated();
-        $visitor = $request->cookie(self::COOKIE) ?: (string) Str::uuid();
+        $cookie = $request->cookie(self::COOKIE);
+        // Cookie modifiable par le client : on n'enregistre qu'un vrai UUID
+        $connu = Str::isUuid($cookie);
+        $visitor = $connu ? $cookie : (string) Str::uuid();
 
         // Pour une vue produit, on retrouve la catégorie et la marque
         if ($data['type'] === NavigationEventType::ViewProduct->value && ! empty($data['product_id'])) {
@@ -39,9 +42,9 @@ class EventController extends Controller
 
         $response = ApiResponse::success(null, null, 202);
 
-        if (! $request->cookie(self::COOKIE)) {
-            // Cookie visiteur : 1 an
-            $response->cookie(self::COOKIE, $visitor, 60 * 24 * 365, '/', null, false, true, false, 'lax');
+        if (! $connu) {
+            // Cookie visiteur : 1 an (Secure : suit SESSION_SECURE_COOKIE)
+            $response->cookie(self::COOKIE, $visitor, 60 * 24 * 365, '/', null, null, true, false, 'lax');
         }
 
         return $response;
