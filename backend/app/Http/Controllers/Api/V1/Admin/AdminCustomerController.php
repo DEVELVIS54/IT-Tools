@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Support\AdminLogger;
 use App\Support\ApiResponse;
+use App\Support\Like;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -21,9 +22,9 @@ class AdminCustomerController extends Controller
         $query = User::query()->where('role', UserRole::Client->value);
 
         if ($search = trim((string) $request->query('q', ''))) {
-            $query->where(fn (Builder $q) => $q->whereLike('first_name', "%{$search}%")
-                ->orWhereLike('last_name', "%{$search}%")
-                ->orWhereLike('email', "%{$search}%"));
+            $query->where(fn (Builder $q) => $q->whereLike('first_name', Like::contains($search))
+                ->orWhereLike('last_name', Like::contains($search))
+                ->orWhereLike('email', Like::contains($search)));
         }
         if ($request->query('blocked') === '1') {
             $query->where('is_blocked', true);

@@ -85,12 +85,12 @@ Route::prefix('v1')->group(function () {
     Route::get('/products/{slug}/related', [RecommendationController::class, 'related']);
     Route::get('/recommendations', [RecommendationController::class, 'forYou']);
     Route::get('/search/suggestions', [RecommendationController::class, 'suggestions']);
-    Route::post('/events', [EventController::class, 'track'])->middleware('throttle:120,1');
+    Route::post('/events', [EventController::class, 'track'])->middleware('throttle:events');
 
     /* ---------- Panier (J5, client connecté OU invité via cookie) ---------- */
     Route::prefix('cart')->group(function () {
         Route::get('/', [CartController::class, 'show']);
-        Route::post('/items', [CartController::class, 'add']);
+        Route::post('/items', [CartController::class, 'add'])->middleware('throttle:cart');
         Route::put('/items/{product}', [CartController::class, 'update'])->whereNumber('product');
         Route::delete('/items/{product}', [CartController::class, 'remove'])->whereNumber('product');
         Route::delete('/', [CartController::class, 'clear']);

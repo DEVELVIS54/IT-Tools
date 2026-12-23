@@ -152,4 +152,33 @@ class RecommendationTest extends TestCase
         $this->assertTrue($slugs->contains('dans-categorie'));
         $this->assertFalse($slugs->contains('cle-usb'));
     }
+
+    public function test_les_jokers_sql_sont_cherches_tels_quels(): void
+    {
+        $this->product('clavier');
+        $this->product('promo')->update(['name' => 'Promo 50% _special_']);
+
+        foreach (['%%', '__', '\\\\'] as $joker) {
+            $this->getJson('/api/v1/search/suggestions?q='.urlencode($joker))->assertOk()->assertJsonCount(0, 'data.products');
+        }
+        $this->getJson('/api/v1/search/suggestions?q='.urlencode('50%'))->assertJsonCount(1, 'data.products');
+        $this->getJson('/api/v1/products?q=_')->assertOk()->assertJsonPath('data.items.0.slug', 'promo')
+            ->assertJsonCount(1, 'data.items');
+    }
+
+    public function test_cookie_visiteur_invalide_remplace(): void
+    {
+        $this->withCredentials()->withUnencryptedCookie('itt_visitor', str_repeat('x', 3000))
+            ->postJson('/api/v1/events', ['type' => 'search', 'query' => 'ssd'])
+            ->assertStatus(202)->assertCookie('itt_visitor');
+        $this->assertSame(0, NavigationEvent::query()->where('visitor_id', str_repeat('x', 3000))->count());
+    }
+
+    public function test_evenements_limites_par_minute(): void
+    {
+        for ($i = 0; $i < 40; $i++) {
+            $this->postJson('/api/v1/events', ['type' => 'search', 'query' => 'ssd'])->assertStatus(202);
+        }
+        $this->postJson('/api/v1/events', ['type' => 'search', 'query' => 'ssd'])->assertStatus(429);
+    }
 }
